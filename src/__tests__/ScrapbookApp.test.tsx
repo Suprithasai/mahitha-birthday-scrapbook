@@ -92,11 +92,20 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
       expect(document.body.textContent?.toLowerCase()).not.toContain('akka');
     };
 
-    // Page 1: Birthday Cover & Hero + Live Countdown
+    // Page 1: Pink Gingham Collage + 10 4K WebP stickers + Live Countdown
     await waitFor(() => {
       expect(screen.getByText('HAPPY BIRTHDAY')).toBeInTheDocument();
     });
     expect(document.querySelector('[data-shinchan-pose]')).not.toBeInTheDocument();
+    expect(screen.getByTestId('hero-gingham-background')).toBeInTheDocument();
+    expect(screen.getByAltText(/sister dictionary definition sticker/i)).toHaveAttribute(
+      'src',
+      '/stickers/sister-definition.webp'
+    );
+    expect(screen.getByAltText(/cute white bear hugging pink heart sticker/i)).toHaveAttribute(
+      'src',
+      '/stickers/bear-heart.webp'
+    );
     expect(screen.getByText('MAHITHA ♡')).toBeInTheDocument();
     expect(screen.queryByText(/page \d+ of 7/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/CHAPTER 01/i)).not.toBeInTheDocument();

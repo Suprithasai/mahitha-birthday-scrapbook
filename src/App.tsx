@@ -123,10 +123,26 @@ export function App() {
     [handleOpenSecretSurprise, handleOpenUniverseExperience, handleReplayIntro]
   );
 
-  const showWonderlandBg = !(isUnlocked && hasEntered && activeExperience === 'universe');
+  const showGinghamHeroBg =
+    isUnlocked && hasEntered && activeExperience === 'book' && currentPage === 0;
+  const showWonderlandBg =
+    !showGinghamHeroBg && !(isUnlocked && hasEntered && activeExperience === 'universe');
 
   return (
     <div className="relative min-h-[100dvh] bg-transparent text-[#4E342E]">
+      {showGinghamHeroBg && (
+        <div
+          data-testid="hero-gingham-background"
+          aria-hidden="true"
+          className="fixed inset-0 z-0 pointer-events-none"
+          style={{
+            backgroundColor: '#FADCE3',
+            backgroundImage: 'url(/stickers/pink-gingham.webp)',
+            backgroundRepeat: 'repeat',
+            backgroundSize: '260px 260px',
+          }}
+        />
+      )}
       {showWonderlandBg && <BirthdayWonderlandBackground />}
 
       <div className="relative z-10">

@@ -1,12 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { birthdayConfig } from '../config/birthdayConfig';
-import {
-  CoquetteBow,
-  RoseIllustration,
-  ScrapbookSticker,
-  VintageStamp,
-} from './ScrapbookDecorations';
 
 interface CountdownState {
   mode: 'counting' | 'birthday-today' | 'celebrated';
@@ -14,7 +8,6 @@ interface CountdownState {
   hours: number;
   minutes: number;
   seconds: number;
-  mastheadLabel: string;
 }
 
 function getCountdownState(isoDate: string, now: Date): CountdownState {
@@ -29,14 +22,7 @@ function getCountdownState(isoDate: string, now: Date): CountdownState {
     now.getDate() === day;
 
   if (isBirthdayToday) {
-    return {
-      mode: 'birthday-today',
-      days: 0,
-      hours: 0,
-      minutes: 0,
-      seconds: 0,
-      mastheadLabel: 'happy birthday today, mahitha!! 🎉',
-    };
+    return { mode: 'birthday-today', days: 0, hours: 0, minutes: 0, seconds: 0 };
   }
 
   const target = new Date(year, monthIndex, day, 0, 0, 0, 0);
@@ -48,36 +34,10 @@ function getCountdownState(isoDate: string, now: Date): CountdownState {
     const hours = Math.floor((totalSeconds % 86400) / 3600);
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
-
-    const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const targetMid = new Date(year, monthIndex, day);
-    const calDays = Math.round(
-      (targetMid.getTime() - todayMid.getTime()) / (1000 * 60 * 60 * 24)
-    );
-
-    const mastheadLabel =
-      calDays === 1
-        ? 'tomorrow is your day, sista!! ♡'
-        : `${calDays} days until Jan 5, 2027 ♡`;
-
-    return {
-      mode: 'counting',
-      days,
-      hours,
-      minutes,
-      seconds,
-      mastheadLabel,
-    };
+    return { mode: 'counting', days, hours, minutes, seconds };
   }
 
-  return {
-    mode: 'celebrated',
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0,
-    mastheadLabel: 'celebrating our favorite girl · Jan 5, 2027 ♡',
-  };
+  return { mode: 'celebrated', days: 0, hours: 0, minutes: 0, seconds: 0 };
 }
 
 interface HeroBirthdayProps {
@@ -85,9 +45,7 @@ interface HeroBirthdayProps {
   onNavigatePage?: (pageIndex: number) => void;
 }
 
-export const HeroBirthday: React.FC<HeroBirthdayProps> = ({
-  onNavigatePage,
-}) => {
+export const HeroBirthday: React.FC<HeroBirthdayProps> = ({ onNavigatePage }) => {
   const [countdown, setCountdown] = useState<CountdownState>(() =>
     getCountdownState(birthdayConfig.person.birthdayISO, new Date())
   );
@@ -109,61 +67,105 @@ export const HeroBirthday: React.FC<HeroBirthdayProps> = ({
   return (
     <section
       id="top"
-      className="relative w-full max-w-4xl mx-auto rounded-[28px] border border-white/85 story-glass px-4 py-4 sm:px-8 sm:py-6"
+      className="relative w-full max-w-[440px] sm:max-w-[780px] lg:max-w-[920px] mx-auto px-1 sm:px-3 flex flex-col justify-between gap-2 sm:gap-3 select-none"
     >
-      {/* Subtle Top Tag & Countdown Summary */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 sm:mb-4 border-b border-dashed border-[#E7C6D1]/75 text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#8A655D]">
-        <span>{birthdayConfig.person.birthdayDisplay}</span>
-        <span className="font-hand text-base sm:text-lg normal-case tracking-normal text-[#B6243B]">
-          ♡ {countdown.mastheadLabel}
-        </span>
+      {/* TOP COLLAGE ROW: Sister Definition + Kiss Mark + Cute Ghosts + Fingerprint Heart + Best Sister Ever */}
+      <div className="relative flex items-start justify-between gap-2">
+        <motion.img
+          src="/stickers/sister-definition.webp"
+          alt="Sister dictionary definition sticker"
+          initial={{ opacity: 0, y: -8, rotate: -2 }}
+          animate={{ opacity: 1, y: 0, rotate: -1.5 }}
+          transition={{ duration: 0.45 }}
+          className="w-[142px] sm:w-[180px] lg:w-[210px] h-auto shrink-0 drop-shadow-[0_8px_16px_rgba(78,52,46,0.14)]"
+        />
+
+        <motion.img
+          src="/stickers/kiss-mark.webp"
+          alt="Crimson lipstick kiss sticker"
+          initial={{ opacity: 0, scale: 0.9, rotate: 12 }}
+          animate={{ opacity: 1, scale: 1, rotate: 10 }}
+          transition={{ duration: 0.45, delay: 0.08 }}
+          className="w-[50px] sm:w-[70px] lg:w-[82px] h-auto mt-1 sm:mt-2 shrink-0 drop-shadow-[0_4px_10px_rgba(146,22,43,0.18)]"
+        />
+
+        <div className="relative flex flex-col items-end shrink-0">
+          <motion.img
+            src="/stickers/cute-ghosts.webp"
+            alt="Cute smiling pink-outline ghost buddies sticker"
+            initial={{ opacity: 0, y: -6, rotate: 3 }}
+            animate={{ opacity: 1, y: 0, rotate: 3 }}
+            transition={{ duration: 0.45, delay: 0.1 }}
+            className="w-[94px] sm:w-[130px] lg:w-[152px] h-auto drop-shadow-[0_6px_14px_rgba(78,52,46,0.14)]"
+          />
+
+          <div className="flex items-center gap-1.5 -mt-1 sm:-mt-2 pr-1">
+            <motion.img
+              src="/stickers/fingerprint-heart.webp"
+              alt="Blush fingerprint heart sticker"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.45, delay: 0.14 }}
+              className="w-[52px] sm:w-[72px] lg:w-[84px] h-auto -rotate-6"
+            />
+            <motion.img
+              src="/stickers/best-sister-ever.webp"
+              alt="Best Sister Ever retro sticker"
+              initial={{ opacity: 0, scale: 0.9, rotate: 3 }}
+              animate={{ opacity: 1, scale: 1, rotate: 3 }}
+              transition={{ duration: 0.45, delay: 0.16 }}
+              className="w-[74px] sm:w-[100px] lg:w-[116px] h-auto drop-shadow-[0_6px_12px_rgba(78,52,46,0.16)]"
+            />
+          </div>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-center">
-        {/* Left Editorial Typography */}
-        <div className="lg:col-span-7 text-center lg:text-left">
-          <div className="flex items-center justify-center lg:justify-start mb-1.5">
-            <CoquetteBow className="w-13 h-9 sm:w-15 sm:h-10" color="pink" />
-          </div>
-
-          <p className="font-hand text-lg sm:text-2xl text-[#8F659B]">
+      {/* CENTER HERO STAGE (Replaces blank white Polaroid frame cleanly on gingham, flanked by Favorite person & Watercolor hearts) */}
+      <div className="grid grid-cols-12 items-center gap-1.5 sm:gap-4">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.12 }}
+          className="col-span-9 text-center md:text-left rounded-3xl bg-white/55 backdrop-blur-[4px] px-3.5 py-3 sm:px-6 sm:py-4 shadow-[0_12px_32px_-14px_rgba(146,22,43,0.18)]"
+        >
+          <p className="font-hand text-base sm:text-xl text-[#8F4D63] leading-tight">
             {birthdayConfig.hero.dedicationBadge}
           </p>
 
-          <h1 className="font-editorial font-bold tracking-tight text-[#4E342E] leading-[0.98] text-3xl sm:text-5xl">
+          <h1 className="font-editorial font-bold tracking-tight text-[#4E342E] leading-[0.98] text-[26px] sm:text-4xl lg:text-5xl mt-0.5">
             <span className="block">{birthdayConfig.hero.titleLine1}</span>
             <span className="block mt-0.5 italic text-[#B6243B]">
               {birthdayConfig.hero.titleLine2}
             </span>
           </h1>
 
-          <p className="mt-2 font-serif italic text-base sm:text-xl text-[#6A4A43] max-w-lg mx-auto lg:mx-0 leading-snug">
+          <p className="mt-1.5 font-serif italic text-sm sm:text-lg text-[#5D413A] leading-snug">
             {birthdayConfig.hero.subtitle}
           </p>
 
           {/* Compact Live Countdown Strip */}
           <div
             aria-label="Live countdown to Mahitha's birthday"
-            className="mt-3 sm:mt-4 inline-block bg-white/70 border border-[#EEC6D0] rounded-2xl px-3 py-2 shadow-xs"
+            className="mt-2.5 sm:mt-3 inline-block"
           >
             {countdown.mode === 'counting' ? (
-              <div className="flex items-center justify-center lg:justify-start gap-1.5 sm:gap-2.5">
+              <div className="flex items-center justify-center md:justify-start gap-1.5 sm:gap-2">
                 {countdownUnits.map((unit) => (
                   <div
                     key={unit.label}
-                    className="min-w-[46px] sm:min-w-[56px] rounded-xl bg-[#FFFDF8] border border-[#F1D5DE] px-2 py-1 text-center"
+                    className="min-w-[44px] sm:min-w-[54px] rounded-xl bg-white/90 border border-[#F1CAD4] px-1.5 py-1 text-center shadow-xs"
                   >
-                    <span className="block font-editorial text-lg sm:text-2xl font-bold text-[#B6243B] tabular-nums leading-tight">
+                    <span className="block font-editorial text-base sm:text-xl font-bold text-[#B6243B] tabular-nums leading-tight">
                       {String(unit.value).padStart(2, '0')}
                     </span>
-                    <span className="block text-[9px] uppercase tracking-[0.14em] text-[#7A564D]">
+                    <span className="block text-[8px] sm:text-[9px] uppercase tracking-[0.12em] text-[#7A564D]">
                       {unit.label}
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="font-hand text-xl text-[#B6243B] px-2">
+              <p className="font-hand text-lg sm:text-xl text-[#B6243B]">
                 {countdown.mode === 'birthday-today'
                   ? 'it’s officially january 5 — happy birthday, mahitha!! ✨🎀'
                   : 'celebrating our sweetest girl · forever jan 5 magic ♡'}
@@ -171,12 +173,12 @@ export const HeroBirthday: React.FC<HeroBirthdayProps> = ({
             )}
           </div>
 
-          <div className="mt-3 sm:mt-4 flex justify-center lg:justify-start">
+          <div className="mt-2.5 sm:mt-3 flex justify-center md:justify-start">
             {onNavigatePage ? (
               <button
                 type="button"
                 onClick={() => onNavigatePage(1)}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#B6243B] hover:bg-[#92162B] text-[#FFFDF8] text-xs sm:text-sm font-medium shadow-[0_8px_18px_-6px_rgba(182,36,59,0.5)] cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-1.5 sm:py-2 rounded-full bg-[#B6243B] hover:bg-[#92162B] text-[#FFFDF8] text-xs sm:text-sm font-medium shadow-[0_8px_18px_-6px_rgba(182,36,59,0.5)] cursor-pointer transition-colors"
               >
                 <span>turn to next surprise</span>
                 <span aria-hidden="true">♡</span>
@@ -184,96 +186,64 @@ export const HeroBirthday: React.FC<HeroBirthdayProps> = ({
             ) : (
               <a
                 href="#memories"
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#FADADD] hover:bg-[#F5C5CE] text-[#4E342E] text-sm font-medium transition-colors"
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#B6243B] hover:bg-[#92162B] text-[#FFFDF8] text-xs sm:text-sm font-medium transition-colors"
               >
                 <span>explore our scrapbook</span>
                 <span aria-hidden="true">♡</span>
               </a>
             )}
           </div>
+        </motion.div>
+
+        {/* Right Edge Collage Pair: Favorite Person Strip + Watercolor Hearts */}
+        <div className="col-span-3 flex flex-col items-center justify-center gap-1.5 sm:gap-2">
+          <motion.img
+            src="/stickers/favorite-person.webp"
+            alt="Favorite person kraft paper sticker"
+            initial={{ opacity: 0, x: 10, rotate: -2 }}
+            animate={{ opacity: 1, x: 0, rotate: -2 }}
+            transition={{ duration: 0.45, delay: 0.18 }}
+            className="w-[78px] sm:w-[104px] lg:w-[120px] h-auto drop-shadow-[0_6px_14px_rgba(78,52,46,0.16)]"
+          />
+          <motion.img
+            src="/stickers/watercolor-hearts.webp"
+            alt="Pastel pink watercolor hearts sticker"
+            initial={{ opacity: 0, scale: 0.9, rotate: 6 }}
+            animate={{ opacity: 1, scale: 1, rotate: 6 }}
+            transition={{ duration: 0.45, delay: 0.22 }}
+            className="w-[72px] sm:w-[98px] lg:w-[114px] h-auto drop-shadow-[0_6px_12px_rgba(78,52,46,0.14)]"
+          />
         </div>
+      </div>
 
-        {/* Right Save-The-Date Mini Calendar Card */}
-        <div className="lg:col-span-5 flex flex-col items-center">
-          {/* Compact Mobile Date Banner (keeps Hero strictly 100dvh zero-scroll on small phones) */}
-          <div className="sm:hidden w-full max-w-[300px] bg-[#FCECF0]/90 border border-[#ECC6D0] rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-xs">
-            <div className="text-left">
-              <p className="text-[9px] tracking-[0.2em] uppercase text-[#9E5263] font-semibold">
-                Save The Date
-              </p>
-              <p className="font-editorial text-lg font-bold text-[#4E342E] leading-tight">
-                January 2027
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center justify-center font-bold text-sm text-[#FFFDF8] bg-[#B6243B] rounded-full w-8 h-8 shadow-xs">
-                5
-              </span>
-              <RoseIllustration className="w-6 h-6 shrink-0" />
-            </div>
-          </div>
+      {/* BOTTOM COLLAGE ROW: My Girl Heart + Handwritten Note + Cute Bear Hugging Heart */}
+      <div className="flex items-end justify-between gap-2 pt-0.5">
+        <motion.img
+          src="/stickers/my-girl-heart.webp"
+          alt="My girl torn kraft heart sticker"
+          initial={{ opacity: 0, y: 8, rotate: -7 }}
+          animate={{ opacity: 1, y: 0, rotate: -6 }}
+          transition={{ duration: 0.45, delay: 0.24 }}
+          className="w-[82px] sm:w-[110px] lg:w-[128px] h-auto drop-shadow-[0_6px_14px_rgba(78,52,46,0.18)]"
+        />
 
-          <div className="hidden sm:block relative w-full max-w-[275px]">
-            <motion.div
-              whileHover={{ rotate: 0, y: -3 }}
-              className="relative bg-[#FCECF0]/90 border border-[#ECC6D0] rounded-2xl p-3.5 sm:p-4 scrapbook-shadow rotate-1 transition-transform"
-            >
-              <div className="flex items-center justify-between mb-2">
-                <div>
-                  <p className="text-[9px] tracking-[0.22em] uppercase text-[#9E5263] font-semibold">
-                    Save The Date
-                  </p>
-                  <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#4E342E]">
-                    January 2027
-                  </h2>
-                </div>
-                <VintageStamp text="BDAY" subtext="JAN 05" color="cherry" className="scale-90" />
-              </div>
+        <motion.img
+          src="/stickers/favorite-earth-note.webp"
+          alt="She thinks she's just my Sister note sticker"
+          initial={{ opacity: 0, y: 8, rotate: -6 }}
+          animate={{ opacity: 1, y: 0, rotate: -6 }}
+          transition={{ duration: 0.45, delay: 0.26 }}
+          className="w-[96px] sm:w-[122px] lg:w-[140px] h-auto drop-shadow-[0_8px_16px_rgba(78,52,46,0.14)]"
+        />
 
-              {/* Compact January 2027 Grid */}
-              <div className="grid grid-cols-7 gap-0.5 text-center text-[10px] sm:text-xs text-[#7A564D] bg-white/85 rounded-xl p-2 border border-[#F2D8DF]">
-                {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
-                  <span key={i} className="font-semibold text-[9px] text-[#A97B85] pb-0.5">
-                    {d}
-                  </span>
-                ))}
-                {[0, 1, 2, 3, 4].map((empty) => (
-                  <span key={`e-${empty}`} />
-                ))}
-                {Array.from({ length: 31 }, (_, i) => i + 1).map((day) =>
-                  day === 5 ? (
-                    <span
-                      key={day}
-                      className="inline-flex items-center justify-center font-bold text-[#FFFDF8] bg-[#B6243B] rounded-full w-5 h-5 mx-auto"
-                      title="Mahitha's Birthday!"
-                    >
-                      5
-                    </span>
-                  ) : (
-                    <span key={day} className="py-0.5 leading-none">
-                      {day}
-                    </span>
-                  )
-                )}
-              </div>
-
-              <div className="mt-2.5 flex items-center justify-center gap-2">
-                <RoseIllustration className="w-6 h-6 shrink-0" />
-                <p className="font-hand text-base sm:text-lg text-[#B6243B] leading-tight">
-                  sista&apos;s favorite day of the year 🎀
-                </p>
-              </div>
-            </motion.div>
-
-            <motion.div
-              animate={{ y: [-2, 3, -2], rotate: [8, 14, 8] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-              className="hidden sm:block absolute -top-4 -right-3"
-            >
-              <ScrapbookSticker type="butterfly" className="w-9 h-9" />
-            </motion.div>
-          </div>
-        </div>
+        <motion.img
+          src="/stickers/bear-heart.webp"
+          alt="Cute white bear hugging pink heart sticker"
+          initial={{ opacity: 0, y: 8, rotate: 3 }}
+          animate={{ opacity: 1, y: 0, rotate: 3 }}
+          transition={{ duration: 0.45, delay: 0.28 }}
+          className="w-[78px] sm:w-[104px] lg:w-[120px] h-auto drop-shadow-[0_6px_14px_rgba(78,52,46,0.15)]"
+        />
       </div>
     </section>
   );
