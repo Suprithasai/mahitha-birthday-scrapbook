@@ -54,10 +54,15 @@ export const TeaserScreen: React.FC<TeaserScreenProps> = ({ onComplete }) => {
 
   const spriteAlt =
     step === 'how-dare'
-      ? 'Grumpy crossed-arms white cartoon cat pouting'
+      ? 'Play-fighting Peach biting Goma arm cartoon reaction'
       : step === 'excited'
-        ? 'Excited white cartoon cat clapping paws with floating red hearts'
-        : 'Cute white cartoon cat waving and dancing playfully';
+        ? 'Excited Peach cat clapping paws and laughing with floating hearts'
+        : 'Cute white Peach cat begging playfully with hearts';
+
+  const stageSizeClass =
+    step === 'how-dare'
+      ? 'w-[260px] h-[180px] sm:w-[300px] sm:h-[205px]'
+      : 'w-[195px] h-[195px] sm:w-[230px] sm:h-[230px]';
 
   const headline =
     step === 'how-dare'
@@ -84,8 +89,10 @@ export const TeaserScreen: React.FC<TeaserScreenProps> = ({ onComplete }) => {
       >
         <ArchedHeadline text={headline} />
 
-        {/* Live 2D Animated Kitty Stage (click for playful spin/jump) */}
-        <div className="relative mx-auto w-[170px] h-[170px] sm:w-[205px] sm:h-[205px] flex items-center justify-center my-1">
+        {/* Live 2D Animated Mochi Cat Stage (click for playful reaction) */}
+        <div
+          className={`relative mx-auto ${stageSizeClass} flex items-center justify-center my-1 transition-all duration-300`}
+        >
           <AnimatePresence mode="wait">
             <motion.button
               key={`${step}-${tapDanceCount}`}
@@ -94,18 +101,18 @@ export const TeaserScreen: React.FC<TeaserScreenProps> = ({ onComplete }) => {
               aria-label="Play with cute kitty"
               initial={
                 step === 'how-dare'
-                  ? { x: -8, scale: 0.95 }
-                  : { scale: 0.9, y: 8 }
+                  ? { x: -10, scale: 0.94 }
+                  : { scale: 0.92, y: 8 }
               }
               animate={
                 tapDanceCount > 0 && step !== 'how-dare'
-                  ? { y: [0, -18, 0], rotate: [0, -8, 360], scale: [1, 1.08, 1] }
+                  ? { y: [0, -16, 0], rotate: [0, -6, 6, 0], scale: [1, 1.08, 1] }
                   : step === 'how-dare'
-                    ? { x: [0, -5, 5, -3, 3, 0], scale: 1 }
+                    ? { x: [0, -6, 6, -4, 4, 0], scale: 1 }
                     : { y: 0, scale: 1, rotate: 0 }
               }
-              whileHover={{ scale: 1.06 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ scale: 1.05 }}
+              transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
               className="w-full h-full flex items-center justify-center cursor-pointer focus:outline-none"
             >
               <img

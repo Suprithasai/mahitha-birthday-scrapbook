@@ -70,20 +70,20 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     expect(screen.getByTestId('red-gingham-background')).toBeInTheDocument();
     expect(document.querySelector('[data-shinchan-pose]')).not.toBeInTheDocument();
 
-    // Pre-Lock Step 1: "I made a little something for you." + playful animated kitty
+    // Pre-Lock Step 1: "I made a little something for you." + playful Peach Cat
     expect(screen.getByText('I made a little something for you.')).toBeInTheDocument();
     expect(screen.getByText('Do you wanna see it?')).toBeInTheDocument();
     expect(
-      screen.getByAltText(/cute white cartoon cat waving and dancing playfully/i)
+      screen.getByAltText(/cute white peach cat begging playfully with hearts/i)
     ).toHaveAttribute('src', '/stickers/kitty-playful.webp');
 
-    // Clicking No playfully reveals grumpy "How dare you?" screen -> TRY AGAIN returns
+    // Clicking No reveals authentic Peach biting Goma fight reaction on "How dare you?" -> TRY AGAIN
     fireEvent.click(screen.getByRole('button', { name: 'No' }));
     await waitFor(() => {
       expect(screen.getByText('How dare you?')).toBeInTheDocument();
     });
     expect(
-      screen.getByAltText(/grumpy crossed-arms white cartoon cat pouting/i)
+      screen.getByAltText(/play-fighting peach biting goma arm cartoon reaction/i)
     ).toHaveAttribute('src', '/stickers/kitty-grumpy.webp');
 
     fireEvent.click(screen.getByRole('button', { name: /try again/i }));
@@ -97,7 +97,7 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
       expect(screen.getByText('Are you really excited?')).toBeInTheDocument();
     });
     expect(
-      screen.getByAltText(/excited white cartoon cat clapping paws with floating red hearts/i)
+      screen.getByAltText(/excited peach cat clapping paws and laughing with floating hearts/i)
     ).toHaveAttribute('src', '/stickers/kitty-excited.webp');
 
     fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
@@ -105,28 +105,28 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
       expect(screen.getByText(/MAHITHA’S SECRET SCRAPBOOK/i)).toBeInTheDocument();
     });
 
-    // Lock Screen uses same red-gingham theme + playful animated kitty
+    // Lock Screen uses same red-gingham theme + curious peeking Peach cat
     expect(screen.getByTestId('red-gingham-background')).toBeInTheDocument();
     expect(screen.getByText(/mahitha's secret scrapbook ♡/i)).toBeInTheDocument();
     expect(
-      screen.getByAltText(/cute white cartoon kitty waiting for your secret clue/i)
-    ).toHaveAttribute('src', '/stickers/kitty-playful.webp');
+      screen.getByAltText(/curious white peach cat peeking while waiting for secret clue/i)
+    ).toHaveAttribute('src', '/stickers/kitty-lock.webp');
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
 
-    // Wrong passcode switches Lock kitty to grumpy expression & shows alert
+    // Wrong passcode switches Lock cat to Peach & Goma fight expression & shows alert
     const input = screen.getByLabelText(/secret diary passcode/i);
     fireEvent.change(input, { target: { value: 'wrong' } });
     fireEvent.click(screen.getByRole('button', { name: /unlock my scrapbook/i }));
     expect(screen.getByRole('alert')).toHaveTextContent(/hmm, not quite sista/i);
     expect(
-      screen.getByAltText(/grumpy cartoon kitty reacting to wrong passcode/i)
+      screen.getByAltText(/play-fighting peach and goma reacting to wrong secret clue/i)
     ).toHaveAttribute('src', '/stickers/kitty-grumpy.webp');
 
-    // Optional hint switches kitty to excited cheering with hearts
+    // Optional hint switches cat to excited cheering with hearts
     fireEvent.click(screen.getByRole('button', { name: /need a tiny hint\?/i }));
     expect(screen.getByText(/try typing 0105, madhu, or sista ♡/i)).toBeInTheDocument();
     expect(
-      screen.getByAltText(/excited cartoon kitty cheering with hearts/i)
+      screen.getByAltText(/excited peach cat cheering with floating hearts/i)
     ).toHaveAttribute('src', '/stickers/kitty-excited.webp');
 
     // Correct clue unlocks into IntroScreen with Birthday Wonderland background

@@ -35,13 +35,15 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
     ? '/stickers/kitty-excited.webp'
     : errorMsg
       ? '/stickers/kitty-grumpy.webp'
-      : '/stickers/kitty-playful.webp';
+      : '/stickers/kitty-lock.webp';
 
   const kittyAlt = showHint
-    ? 'Excited cartoon kitty cheering with hearts'
+    ? 'Excited Peach cat cheering with floating hearts'
     : errorMsg
-      ? 'Grumpy cartoon kitty reacting to wrong passcode'
-      : 'Cute white cartoon kitty waiting for your secret clue';
+      ? 'Play-fighting Peach and Goma reacting to wrong secret clue'
+      : 'Curious white Peach cat peeking while waiting for secret clue';
+
+  const isFightPose = !showHint && Boolean(errorMsg);
 
   return (
     <motion.section
@@ -71,8 +73,14 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
 
         <ArchedHeadline text={birthdayConfig.lock.title} />
 
-        {/* Live 2D Sprite-Animated Kitty Guarding the Lock */}
-        <div className="relative mx-auto w-[132px] h-[132px] sm:w-[152px] sm:h-[152px] flex items-center justify-center -my-1">
+        {/* Live 2D Animated Peach & Goma Reacting to Lock Status */}
+        <div
+          className={`relative mx-auto flex items-center justify-center -my-1 transition-all duration-300 ${
+            isFightPose
+              ? 'w-[205px] h-[140px] sm:w-[230px] sm:h-[155px]'
+              : 'w-[144px] h-[144px] sm:w-[162px] sm:h-[162px]'
+          }`}
+        >
           <motion.img
             key={kittySrc}
             src={kittySrc}
