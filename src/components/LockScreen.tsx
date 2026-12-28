@@ -169,14 +169,16 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
 
           <AnimatePresence>
             {showHint && (
-              <motion.p
+              <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="mt-1.5 inline-block px-3 py-1 rounded-full bg-[#FCECF0] border border-[#E5B8C4] font-hand text-base text-[#9E121B]"
+                className="mt-2 flex justify-center overflow-hidden"
               >
-                {birthdayConfig.lock.clueHint}
-              </motion.p>
+                <p className="inline-block max-w-xs px-3.5 py-1.5 rounded-2xl bg-[#FCECF0] border border-[#E5B8C4] font-hand text-base text-[#9E121B] leading-snug">
+                  {birthdayConfig.lock.clueHint}
+                </p>
+              </motion.div>
             )}
           </AnimatePresence>
         </div>

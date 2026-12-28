@@ -113,6 +113,10 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     ).toHaveAttribute('src', '/stickers/kitty-lock.webp');
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
 
+    // Lock Screen shows teaser clue without revealing secret passcodes
+    expect(screen.getByText(/only our birthday girl knows the secret code/i)).toBeInTheDocument();
+    expect(screen.queryByText(/0105/)).not.toBeInTheDocument();
+
     // Typing switches Lock cat to hopeful cheering pose before submitting
     const input = screen.getByLabelText(/secret diary passcode/i);
     fireEvent.change(input, { target: { value: 'wrong' } });
@@ -120,14 +124,18 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
       screen.getByAltText(/hopeful peach cat cheering excitedly as you type/i)
     ).toHaveAttribute('src', '/stickers/kitty-playful.webp');
     fireEvent.click(screen.getByRole('button', { name: /unlock my scrapbook/i }));
-    expect(screen.getByRole('alert')).toHaveTextContent(/hmm, not quite sista/i);
+    expect(screen.getByRole('alert')).toHaveTextContent(/nope!! peach is judging you/i);
     expect(
       screen.getByAltText(/play-fighting peach and goma reacting to wrong secret clue/i)
     ).toHaveAttribute('src', '/stickers/kitty-grumpy.webp');
 
-    // Optional hint switches cat to excited cheering with hearts
+    // Optional funny hint never spoils passcodes and switches cat to excited cheering
     fireEvent.click(screen.getByRole('button', { name: /need a tiny hint\?/i }));
-    expect(screen.getByText(/try typing 0105, madhu, or sista ♡/i)).toBeInTheDocument();
+    const hintEl = screen.getByText(/nice try, detective!/i);
+    expect(hintEl).toBeInTheDocument();
+    expect(hintEl.textContent?.toLowerCase()).not.toContain('0105');
+    expect(hintEl.textContent?.toLowerCase()).not.toContain('madhu');
+    expect(hintEl.textContent?.toLowerCase()).not.toContain('sista');
     expect(
       screen.getByAltText(/excited peach cat cheering with floating hearts/i)
     ).toHaveAttribute('src', '/stickers/kitty-excited.webp');

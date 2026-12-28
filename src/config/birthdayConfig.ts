@@ -188,12 +188,13 @@ export const birthdayConfig: BirthdayConfig = {
     stampLabel: 'PRIVATE DIARY · JAN 05',
     title: "mahitha's secret scrapbook ♡",
     subtitle: 'psst... enter our little secret word or birthday code to unlock your surprise',
-    clueLabel: 'clue: your birthday digits (0105) or your sweetest nickname',
-    clueHint: 'try typing 0105, madhu, or sista ♡',
+    clueLabel: "clue: only our birthday girl knows the secret code 🤫",
+    clueHint:
+      'nice try, detective! think: your cake-day digits (MMDD) or what i yell before stealing your snacks 😜',
     acceptedPasscodes: ['0105', 'madhu', 'sista', 'mahitha'],
     placeholder: 'type the secret clue...',
     buttonText: 'unlock my scrapbook 🎀',
-    errorText: 'hmm, not quite sista! peek at the hint below ♡',
+    errorText: 'nope!! Peach is judging you 👀 think of your cake day or favorite nickname!',
   },
 
   intro: {
