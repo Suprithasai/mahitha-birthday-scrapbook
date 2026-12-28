@@ -61,8 +61,8 @@ export const TeaserScreen: React.FC<TeaserScreenProps> = ({ onComplete }) => {
 
   const stageSizeClass =
     step === 'how-dare'
-      ? 'w-[260px] h-[180px] sm:w-[300px] sm:h-[205px]'
-      : 'w-[195px] h-[195px] sm:w-[230px] sm:h-[230px]';
+      ? 'w-[275px] h-[192px] sm:w-[330px] sm:h-[230px]'
+      : 'w-[230px] h-[205px] sm:w-[265px] sm:h-[235px]';
 
   const headline =
     step === 'how-dare'

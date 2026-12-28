@@ -31,17 +31,23 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
     setShakeCount((count) => count + 1);
   };
 
+  const isTyping = passcode.trim().length > 0 && !errorMsg && !showHint;
+
   const kittySrc = showHint
     ? '/stickers/kitty-excited.webp'
     : errorMsg
       ? '/stickers/kitty-grumpy.webp'
-      : '/stickers/kitty-lock.webp';
+      : isTyping
+        ? '/stickers/kitty-playful.webp'
+        : '/stickers/kitty-lock.webp';
 
   const kittyAlt = showHint
     ? 'Excited Peach cat cheering with floating hearts'
     : errorMsg
       ? 'Play-fighting Peach and Goma reacting to wrong secret clue'
-      : 'Curious white Peach cat peeking while waiting for secret clue';
+      : isTyping
+        ? 'Hopeful Peach cat cheering excitedly as you type'
+        : 'Curious white Peach cat peeking while waiting for secret clue';
 
   const isFightPose = !showHint && Boolean(errorMsg);
 
@@ -77,8 +83,8 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
         <div
           className={`relative mx-auto flex items-center justify-center -my-1 transition-all duration-300 ${
             isFightPose
-              ? 'w-[205px] h-[140px] sm:w-[230px] sm:h-[155px]'
-              : 'w-[144px] h-[144px] sm:w-[162px] sm:h-[162px]'
+              ? 'w-[225px] h-[155px] sm:w-[255px] sm:h-[175px]'
+              : 'w-[168px] h-[150px] sm:w-[190px] sm:h-[168px]'
           }`}
         >
           <motion.img

@@ -113,9 +113,12 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     ).toHaveAttribute('src', '/stickers/kitty-lock.webp');
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
 
-    // Wrong passcode switches Lock cat to Peach & Goma fight expression & shows alert
+    // Typing switches Lock cat to hopeful cheering pose before submitting
     const input = screen.getByLabelText(/secret diary passcode/i);
     fireEvent.change(input, { target: { value: 'wrong' } });
+    expect(
+      screen.getByAltText(/hopeful peach cat cheering excitedly as you type/i)
+    ).toHaveAttribute('src', '/stickers/kitty-playful.webp');
     fireEvent.click(screen.getByRole('button', { name: /unlock my scrapbook/i }));
     expect(screen.getByRole('alert')).toHaveTextContent(/hmm, not quite sista/i);
     expect(
