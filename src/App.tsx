@@ -125,8 +125,12 @@ export function App() {
 
   const showGinghamHeroBg =
     isUnlocked && hasEntered && activeExperience === 'book' && currentPage === 0;
+  const showBurgundyCameraBg =
+    isUnlocked && hasEntered && activeExperience === 'book' && currentPage === 1;
   const showWonderlandBg =
-    !showGinghamHeroBg && !(isUnlocked && hasEntered && activeExperience === 'universe');
+    !showGinghamHeroBg &&
+    !showBurgundyCameraBg &&
+    !(isUnlocked && hasEntered && activeExperience === 'universe');
 
   return (
     <div className="relative min-h-[100dvh] bg-transparent text-[#4E342E]">
@@ -140,6 +144,18 @@ export function App() {
             backgroundImage: 'url(/stickers/pink-gingham.webp)',
             backgroundRepeat: 'repeat',
             backgroundSize: '260px 260px',
+          }}
+        />
+      )}
+      {showBurgundyCameraBg && (
+        <div
+          data-testid="memories-burgundy-background"
+          aria-hidden="true"
+          className="fixed inset-0 z-0 pointer-events-none"
+          style={{
+            backgroundColor: '#6B1D1B',
+            backgroundImage:
+              'radial-gradient(circle at 50% 44%, rgba(128, 36, 33, 0.42) 0%, rgba(107, 29, 27, 0.96) 72%, rgba(86, 20, 18, 1) 100%)',
           }}
         />
       )}

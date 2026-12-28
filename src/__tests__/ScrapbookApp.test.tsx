@@ -130,18 +130,31 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     expect(screen.queryByRole('button', { name: 'Page 8' })).not.toBeInTheDocument();
     assertNoForbiddenWord();
 
-    // Flip to Page 2: Polaroid Memories
+    // Flip to Page 2: Burgundy Nikon Camera Memory Collage
     fireEvent.click(screen.getByRole('button', { name: /next page/i }));
     await waitFor(() => {
       expect(screen.getByText(/little moments, forever memories ♡/i)).toBeInTheDocument();
     });
     expect(screen.queryByText(/page \d+ of 7/i)).not.toBeInTheDocument();
     expect(screen.queryByText('HAPPY BIRTHDAY')).not.toBeInTheDocument();
+    expect(screen.getByTestId('memories-burgundy-background')).toBeInTheDocument();
+    expect(
+      screen.getByAltText(/vintage maroon nikon digital camera displaying mahitha's memories/i)
+    ).toHaveAttribute('src', '/stickers/nikon-camera.webp');
+
+    // Camera LCD shows one photo at a time and cycles cleanly to the next memory
+    expect(screen.getByText(/sweet cafe dates & endless sista giggles/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Next memory' }));
+    await waitFor(() => {
+      expect(
+        screen.getByText(/golden afternoon picnics & soft blooms for madhu/i)
+      ).toBeInTheDocument();
+    });
 
     const editButtons = screen.getAllByRole('button', { name: /edit/i });
     expect(editButtons.length).toBeGreaterThanOrEqual(6);
 
-    // Edit first Polaroid caption
+    // Edit first memory caption
     fireEvent.click(editButtons[0]);
     const captionInput = screen.getByDisplayValue(/sweet cafe dates/i);
     fireEvent.change(captionInput, { target: { value: 'coffee dates with sista forever ♡' } });
