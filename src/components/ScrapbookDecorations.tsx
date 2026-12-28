@@ -356,7 +356,14 @@ export const ScrapbookSticker: React.FC<{
   switch (type) {
     case 'heart':
       return (
-        <svg viewBox="0 0 48 48" className={wrapperClass} fill="none" aria-hidden="true">
+        <motion.svg
+          viewBox="0 0 48 48"
+          className={wrapperClass}
+          fill="none"
+          aria-hidden="true"
+          animate={{ scale: [1, 1.14, 1, 1.09, 1] }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+        >
           <path
             d="M24 14 C24 8, 36 8, 36 18 C36 28, 24 37, 24 37 C24 37, 12 28, 12 18 C12 8, 24 8, 24 14 Z"
             fill="#E85A77"
@@ -369,11 +376,18 @@ export const ScrapbookSticker: React.FC<{
             fill="#E85A77"
           />
           <path d="M17 16 Q18 13 21 13" stroke="#FADADD" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
+        </motion.svg>
       );
     case 'daisy':
       return (
-        <svg viewBox="0 0 56 56" className={wrapperClass} fill="none" aria-hidden="true">
+        <motion.svg
+          viewBox="0 0 56 56"
+          className={wrapperClass}
+          fill="none"
+          aria-hidden="true"
+          animate={{ rotate: [-6, 8, -6], scale: [1, 1.05, 1] }}
+          transition={{ duration: 4.0, repeat: Infinity, ease: 'easeInOut' }}
+        >
           <circle cx="28" cy="28" r="22" fill="#FFFDF8" opacity="0.92" />
           {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
             <ellipse
@@ -389,41 +403,62 @@ export const ScrapbookSticker: React.FC<{
             />
           ))}
           <circle cx="28" cy="28" r="7" fill="#F8C86A" stroke="#D99B38" strokeWidth="1.2" />
-        </svg>
+        </motion.svg>
       );
     case 'butterfly':
       return (
-        <svg viewBox="0 0 56 48" className={wrapperClass} fill="none" aria-hidden="true">
-          <path
-            d="M27 22 C18 6, 4 10, 8 23 C10 29, 20 28, 26 25 C17 31, 12 40, 20 42 C25 43, 27 34, 28 27 Z"
-            fill="#DFCEF7"
-            stroke="#FFFDF8"
-            strokeWidth="3"
-          />
-          <path
-            d="M29 22 C38 6, 52 10, 48 23 C46 29, 36 28, 30 25 C39 31, 44 40, 36 42 C31 43, 29 34, 28 27 Z"
-            fill="#DFCEF7"
-            stroke="#FFFDF8"
-            strokeWidth="3"
-          />
-          <path
-            d="M27 22 C18 6, 4 10, 8 23 C10 29, 20 28, 26 25 C17 31, 12 40, 20 42 C25 43, 27 34, 28 27 Z"
-            fill="#DFCEF7"
-            stroke="#8F73BA"
-            strokeWidth="1.3"
-          />
-          <path
-            d="M29 22 C38 6, 52 10, 48 23 C46 29, 36 28, 30 25 C39 31, 44 40, 36 42 C31 43, 29 34, 28 27 Z"
-            fill="#F6C8D7"
-            stroke="#8F73BA"
-            strokeWidth="1.3"
-          />
+        <motion.svg
+          viewBox="0 0 56 48"
+          className={wrapperClass}
+          fill="none"
+          aria-hidden="true"
+          animate={{ y: [0, -2.5, 0], rotate: [-3, 3, -3] }}
+          transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <motion.g
+            animate={{ scaleX: [1, 0.25, 1, 0.35, 1] }}
+            transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ transformOrigin: '28px 24px' }}
+          >
+            <path
+              d="M27 22 C18 6, 4 10, 8 23 C10 29, 20 28, 26 25 C17 31, 12 40, 20 42 C25 43, 27 34, 28 27 Z"
+              fill="#DFCEF7"
+              stroke="#FFFDF8"
+              strokeWidth="3"
+            />
+            <path
+              d="M29 22 C38 6, 52 10, 48 23 C46 29, 36 28, 30 25 C39 31, 44 40, 36 42 C31 43, 29 34, 28 27 Z"
+              fill="#DFCEF7"
+              stroke="#FFFDF8"
+              strokeWidth="3"
+            />
+            <path
+              d="M27 22 C18 6, 4 10, 8 23 C10 29, 20 28, 26 25 C17 31, 12 40, 20 42 C25 43, 27 34, 28 27 Z"
+              fill="#DFCEF7"
+              stroke="#8F73BA"
+              strokeWidth="1.3"
+            />
+            <path
+              d="M29 22 C38 6, 52 10, 48 23 C46 29, 36 28, 30 25 C39 31, 44 40, 36 42 C31 43, 29 34, 28 27 Z"
+              fill="#F6C8D7"
+              stroke="#8F73BA"
+              strokeWidth="1.3"
+            />
+          </motion.g>
           <rect x="26.8" y="16" width="2.4" height="17" rx="1.2" fill="#5D413A" />
-        </svg>
+        </motion.svg>
       );
     case 'cherry':
       return (
-        <svg viewBox="0 0 52 52" className={wrapperClass} fill="none" aria-hidden="true">
+        <motion.svg
+          viewBox="0 0 52 52"
+          className={wrapperClass}
+          fill="none"
+          aria-hidden="true"
+          animate={{ rotate: [-5, 5, -5] }}
+          transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ transformOrigin: '27px 12px' }}
+        >
           <circle cx="26" cy="27" r="20" fill="#FFFDF8" opacity="0.95" />
           <path d="M27 12 Q24 22 18 30" stroke="#5A7D56" strokeWidth="2.2" strokeLinecap="round" />
           <path d="M27 12 Q32 22 34 31" stroke="#5A7D56" strokeWidth="2.2" strokeLinecap="round" />
@@ -432,18 +467,29 @@ export const ScrapbookSticker: React.FC<{
           <circle cx="34" cy="35" r="7.5" fill="#B6243B" />
           <circle cx="15" cy="31.5" r="2" fill="#FADADD" />
           <circle cx="31.5" cy="32.5" r="2" fill="#FADADD" />
-        </svg>
+        </motion.svg>
       );
     case 'bow':
       return (
-        <div className={`${wrapperClass} bg-[#FFFDF8]/90 rounded-full p-1`}>
+        <motion.div
+          animate={{ rotate: [-3, 3, -3], scale: [1, 1.04, 1] }}
+          transition={{ duration: 3.0, repeat: Infinity, ease: 'easeInOut' }}
+          className={`${wrapperClass} bg-[#FFFDF8]/90 rounded-full p-1`}
+        >
           <CoquetteBow className="w-full h-full" color="cherry" />
-        </div>
+        </motion.div>
       );
     case 'sparkle':
     default:
       return (
-        <svg viewBox="0 0 48 48" className={wrapperClass} fill="none" aria-hidden="true">
+        <motion.svg
+          viewBox="0 0 48 48"
+          className={wrapperClass}
+          fill="none"
+          aria-hidden="true"
+          animate={{ scale: [0.9, 1.18, 0.9], rotate: [0, 18, 0] }}
+          transition={{ duration: 2.0, repeat: Infinity, ease: 'easeInOut' }}
+        >
           <path
             d="M24 6 L28 19 L41 23 L28 27 L24 40 L20 27 L7 23 L20 19 Z"
             fill="#F4C77B"
@@ -455,7 +501,7 @@ export const ScrapbookSticker: React.FC<{
             d="M24 6 L28 19 L41 23 L28 27 L24 40 L20 27 L7 23 L20 19 Z"
             fill="#F5C065"
           />
-        </svg>
+        </motion.svg>
       );
   }
 };

@@ -46,6 +46,8 @@ interface HeroBirthdayProps {
 }
 
 export const HeroBirthday: React.FC<HeroBirthdayProps> = ({ onNavigatePage }) => {
+  const [ghostSpin, setGhostSpin] = useState(0);
+  const [bearSpin, setBearSpin] = useState(0);
   const [countdown, setCountdown] = useState<CountdownState>(() =>
     getCountdownState(birthdayConfig.person.birthdayISO, new Date())
   );
@@ -90,14 +92,26 @@ export const HeroBirthday: React.FC<HeroBirthdayProps> = ({ onNavigatePage }) =>
         />
 
         <div className="relative flex flex-col items-end shrink-0">
-          <motion.img
-            src="/stickers/cute-ghosts.webp"
-            alt="Cute smiling pink-outline ghost buddies sticker"
+          <motion.button
+            type="button"
+            onClick={() => setGhostSpin((c) => c + 1)}
+            aria-label="Dance with cute ghost buddies"
             initial={{ opacity: 0, y: -6, rotate: 3 }}
-            animate={{ opacity: 1, y: 0, rotate: 3 }}
-            transition={{ duration: 0.45, delay: 0.1 }}
-            className="w-[94px] sm:w-[130px] lg:w-[152px] h-auto drop-shadow-[0_6px_14px_rgba(78,52,46,0.14)]"
-          />
+            animate={
+              ghostSpin > 0
+                ? { opacity: 1, y: [0, -14, 0, -6, 0], rotate: [3, -6, 8, 3], scale: [1, 1.09, 1] }
+                : { opacity: 1, y: 0, rotate: 3, scale: 1 }
+            }
+            whileHover={{ scale: 1.08, rotate: 0 }}
+            transition={{ duration: 0.65, ease: 'easeInOut' }}
+            className="w-[94px] sm:w-[130px] lg:w-[152px] cursor-pointer focus:outline-none bg-transparent border-0 p-0"
+          >
+            <img
+              src="/stickers/cute-ghosts.webp"
+              alt="Cute smiling pink-outline ghost buddies sticker"
+              className="w-full h-auto drop-shadow-[0_6px_14px_rgba(78,52,46,0.14)]"
+            />
+          </motion.button>
 
           <div className="flex items-center gap-1.5 -mt-1 sm:-mt-2 pr-1">
             <motion.img
@@ -236,14 +250,26 @@ export const HeroBirthday: React.FC<HeroBirthdayProps> = ({ onNavigatePage }) =>
           className="w-[96px] sm:w-[122px] lg:w-[140px] h-auto drop-shadow-[0_8px_16px_rgba(78,52,46,0.14)]"
         />
 
-        <motion.img
-          src="/stickers/bear-heart.webp"
-          alt="Cute white bear hugging pink heart sticker"
+        <motion.button
+          type="button"
+          onClick={() => setBearSpin((c) => c + 1)}
+          aria-label="Bounce with cute bear"
           initial={{ opacity: 0, y: 8, rotate: 3 }}
-          animate={{ opacity: 1, y: 0, rotate: 3 }}
-          transition={{ duration: 0.45, delay: 0.28 }}
-          className="w-[78px] sm:w-[104px] lg:w-[120px] h-auto drop-shadow-[0_6px_14px_rgba(78,52,46,0.15)]"
-        />
+          animate={
+            bearSpin > 0
+              ? { opacity: 1, y: [0, -16, 0], rotate: [3, 363], scale: [1, 1.1, 1] }
+              : { opacity: 1, y: 0, rotate: 3, scale: 1 }
+          }
+          whileHover={{ scale: 1.08, rotate: -2 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="w-[78px] sm:w-[104px] lg:w-[120px] cursor-pointer focus:outline-none bg-transparent border-0 p-0"
+        >
+          <img
+            src="/stickers/bear-heart.webp"
+            alt="Cute white bear hugging pink heart sticker"
+            className="w-full h-auto drop-shadow-[0_6px_14px_rgba(78,52,46,0.15)]"
+          />
+        </motion.button>
       </div>
     </section>
   );

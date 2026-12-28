@@ -13,7 +13,22 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     vi.useRealTimers();
   });
 
+  async function completePreLockTeaser() {
+    await waitFor(() => {
+      expect(screen.getByText('I made a little something for you.')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
+    await waitFor(() => {
+      expect(screen.getByText('Are you really excited?')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
+    await waitFor(() => {
+      expect(screen.getByLabelText(/secret diary passcode/i)).toBeInTheDocument();
+    });
+  }
+
   async function unlockDiary(passcode = '0105') {
+    await completePreLockTeaser();
     const input = screen.getByLabelText(/secret diary passcode/i);
     fireEvent.change(input, { target: { value: passcode } });
     fireEvent.click(screen.getByRole('button', { name: /unlock my scrapbook/i }));
@@ -49,31 +64,82 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     });
   }
 
-  it('renders pastel Birthday Wonderland background without Shinchan or Christmas theme and unlocks closed book', async () => {
+  it('renders Pre-Lock red-gingham teaser, matching Lock Screen, and unlocks into pastel Birthday Wonderland', async () => {
     render(<App />);
     expect(screen.queryByTestId('pixel-night-background')).not.toBeInTheDocument();
-    const wonderlandBg = screen.getByTestId('pastel-birthday-background');
-    expect(wonderlandBg).toBeInTheDocument();
+    expect(screen.getByTestId('red-gingham-background')).toBeInTheDocument();
     expect(document.querySelector('[data-shinchan-pose]')).not.toBeInTheDocument();
 
-    expect(screen.getByText(/MAHITHA’S SECRET SCRAPBOOK/i)).toBeInTheDocument();
-    expect(screen.getByText(/mahitha's secret scrapbook ♡/i)).toBeInTheDocument();
+    // Pre-Lock Step 1: "I made a little something for you." + playful animated kitty
+    expect(screen.getByText('I made a little something for you.')).toBeInTheDocument();
+    expect(screen.getByText('Do you wanna see it?')).toBeInTheDocument();
+    expect(
+      screen.getByAltText(/cute white cartoon cat waving and dancing playfully/i)
+    ).toHaveAttribute('src', '/stickers/kitty-playful.webp');
 
-    // Music player should not autoplay or even play on lock screen
+    // Clicking No playfully reveals grumpy "How dare you?" screen -> TRY AGAIN returns
+    fireEvent.click(screen.getByRole('button', { name: 'No' }));
+    await waitFor(() => {
+      expect(screen.getByText('How dare you?')).toBeInTheDocument();
+    });
+    expect(
+      screen.getByAltText(/grumpy crossed-arms white cartoon cat pouting/i)
+    ).toHaveAttribute('src', '/stickers/kitty-grumpy.webp');
+
+    fireEvent.click(screen.getByRole('button', { name: /try again/i }));
+    await waitFor(() => {
+      expect(screen.getByText('I made a little something for you.')).toBeInTheDocument();
+    });
+
+    // Clicking Yes opens "Are you really excited?" -> Yes proceeds to matching Lock Screen
+    fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
+    await waitFor(() => {
+      expect(screen.getByText('Are you really excited?')).toBeInTheDocument();
+    });
+    expect(
+      screen.getByAltText(/excited white cartoon cat clapping paws with floating red hearts/i)
+    ).toHaveAttribute('src', '/stickers/kitty-excited.webp');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
+    await waitFor(() => {
+      expect(screen.getByText(/MAHITHA’S SECRET SCRAPBOOK/i)).toBeInTheDocument();
+    });
+
+    // Lock Screen uses same red-gingham theme + playful animated kitty
+    expect(screen.getByTestId('red-gingham-background')).toBeInTheDocument();
+    expect(screen.getByText(/mahitha's secret scrapbook ♡/i)).toBeInTheDocument();
+    expect(
+      screen.getByAltText(/cute white cartoon kitty waiting for your secret clue/i)
+    ).toHaveAttribute('src', '/stickers/kitty-playful.webp');
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
 
-    // Wrong passcode shows gentle clue alert
+    // Wrong passcode switches Lock kitty to grumpy expression & shows alert
     const input = screen.getByLabelText(/secret diary passcode/i);
     fireEvent.change(input, { target: { value: 'wrong' } });
     fireEvent.click(screen.getByRole('button', { name: /unlock my scrapbook/i }));
     expect(screen.getByRole('alert')).toHaveTextContent(/hmm, not quite sista/i);
+    expect(
+      screen.getByAltText(/grumpy cartoon kitty reacting to wrong passcode/i)
+    ).toHaveAttribute('src', '/stickers/kitty-grumpy.webp');
 
-    // Optional hint reveal
+    // Optional hint switches kitty to excited cheering with hearts
     fireEvent.click(screen.getByRole('button', { name: /need a tiny hint\?/i }));
     expect(screen.getByText(/try typing 0105, madhu, or sista ♡/i)).toBeInTheDocument();
+    expect(
+      screen.getByAltText(/excited cartoon kitty cheering with hearts/i)
+    ).toHaveAttribute('src', '/stickers/kitty-excited.webp');
 
-    // Correct clue unlocks into IntroScreen (still closed cover, unlatched)
-    await unlockDiary('madhu');
+    // Correct clue unlocks into IntroScreen with Birthday Wonderland background
+    fireEvent.change(screen.getByLabelText(/secret diary passcode/i), {
+      target: { value: 'madhu' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /unlock my scrapbook/i }));
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: /open your little surprise/i })
+      ).toBeInTheDocument();
+    });
+    expect(screen.getByTestId('pastel-birthday-background')).toBeInTheDocument();
     expect(document.querySelector('[data-shinchan-pose]')).not.toBeInTheDocument();
     expect(screen.getByText(/UNLATCHED · READY TO OPEN/i)).toBeInTheDocument();
     expect(

@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { birthdayConfig } from './config/birthdayConfig';
+import { TeaserScreen } from './components/TeaserScreen';
 import { LockScreen } from './components/LockScreen';
 import { IntroScreen } from './components/IntroScreen';
 import { HeroBirthday } from './components/HeroBirthday';
@@ -16,8 +17,19 @@ import { UniverseSecretExperience } from './components/UniverseSecretExperience'
 import { BirthdayWonderlandBackground } from './components/background/BirthdayWonderlandBackground';
 
 const UNLOCK_STORAGE_KEY = 'mahitha_scrapbook_unlocked_v1';
+const TEASER_STORAGE_KEY = 'mahitha_scrapbook_teaser_passed_v1';
 
 export function App() {
+  const [hasPassedTeaser, setHasPassedTeaser] = useState<boolean>(() => {
+    try {
+      return (
+        window.sessionStorage.getItem(TEASER_STORAGE_KEY) === 'true' ||
+        window.sessionStorage.getItem(UNLOCK_STORAGE_KEY) === 'true'
+      );
+    } catch {
+      return false;
+    }
+  });
   const [isUnlocked, setIsUnlocked] = useState<boolean>(() => {
     if (!birthdayConfig.lock.enabled) return true;
     try {
@@ -30,6 +42,16 @@ export function App() {
   const [activeExperience, setActiveExperience] = useState<'book' | 'secret' | 'universe'>('book');
   const [currentPage, setCurrentPage] = useState(0);
   const [pageDirection, setPageDirection] = useState(1);
+
+  const handlePassTeaser = () => {
+    setHasPassedTeaser(true);
+    try {
+      window.sessionStorage.setItem(TEASER_STORAGE_KEY, 'true');
+    } catch {
+      // Ignore storage errors silently
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleUnlock = () => {
     setIsUnlocked(true);
@@ -123,17 +145,32 @@ export function App() {
     [handleOpenSecretSurprise, handleOpenUniverseExperience, handleReplayIntro]
   );
 
+  const showRedGinghamBg = !hasPassedTeaser || !isUnlocked;
   const showGinghamHeroBg =
-    isUnlocked && hasEntered && activeExperience === 'book' && currentPage === 0;
+    !showRedGinghamBg && hasEntered && activeExperience === 'book' && currentPage === 0;
   const showBurgundyCameraBg =
-    isUnlocked && hasEntered && activeExperience === 'book' && currentPage === 1;
+    !showRedGinghamBg && hasEntered && activeExperience === 'book' && currentPage === 1;
   const showWonderlandBg =
+    !showRedGinghamBg &&
     !showGinghamHeroBg &&
     !showBurgundyCameraBg &&
-    !(isUnlocked && hasEntered && activeExperience === 'universe');
+    !(hasEntered && activeExperience === 'universe');
 
   return (
     <div className="relative min-h-[100dvh] bg-transparent text-[#4E342E]">
+      {showRedGinghamBg && (
+        <div
+          data-testid="red-gingham-background"
+          aria-hidden="true"
+          className="fixed inset-0 z-0 pointer-events-none"
+          style={{
+            backgroundColor: '#C9202B',
+            backgroundImage: 'url(/stickers/red-gingham.webp)',
+            backgroundRepeat: 'repeat',
+            backgroundSize: '300px 300px',
+          }}
+        />
+      )}
       {showGinghamHeroBg && (
         <div
           data-testid="hero-gingham-background"
@@ -163,7 +200,9 @@ export function App() {
 
       <div className="relative z-10">
         <AnimatePresence mode="wait">
-          {!isUnlocked ? (
+          {!hasPassedTeaser ? (
+            <TeaserScreen key="teaser" onComplete={handlePassTeaser} />
+          ) : !isUnlocked ? (
             <LockScreen key="lock" onUnlock={handleUnlock} />
           ) : !hasEntered ? (
             <IntroScreen key="intro" onEnter={handleEnterScrapbook} />

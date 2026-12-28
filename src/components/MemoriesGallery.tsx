@@ -411,8 +411,8 @@ export const MemoriesGallery: React.FC = () => {
             src="/stickers/white-swan.webp"
             alt=""
             aria-hidden="true"
-            animate={{ y: [0, -3, 0] }}
-            transition={{ duration: 7.2, repeat: Infinity, ease: 'easeInOut' }}
+            animate={{ y: [0, -5, 0, -2, 0], rotate: [0, -2, 0.8, -1.2, 0] }}
+            transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
             className="pointer-events-none absolute z-[25] -left-[11%] bottom-[2%] w-[34%] drop-shadow-[0_12px_20px_rgba(24,5,5,0.45)]"
           />
 
