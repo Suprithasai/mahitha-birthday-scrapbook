@@ -40,18 +40,12 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     });
   }
 
-  it('renders Shinchan Birthday Wonderland background without Christmas theme and unlocks closed book', async () => {
+  it('renders pastel Birthday Wonderland background without Shinchan or Christmas theme and unlocks closed book', async () => {
     render(<App />);
     expect(screen.queryByTestId('pixel-night-background')).not.toBeInTheDocument();
-    const wonderlandBg = screen.getByTestId('shinchan-birthday-background');
+    const wonderlandBg = screen.getByTestId('pastel-birthday-background');
     expect(wonderlandBg).toBeInTheDocument();
-    expect(wonderlandBg.querySelector('[data-shinchan-pose="balloons"]')).toBeInTheDocument();
-    expect(wonderlandBg.querySelector('[data-shinchan-pose="kisses"]')).toBeInTheDocument();
-    expect(wonderlandBg.querySelector('[data-shinchan-pose="dancing"]')).toBeInTheDocument();
-    expect(wonderlandBg.querySelector('[data-shinchan-pose="sleepy"]')).toBeInTheDocument();
-    expect(wonderlandBg.querySelector('[data-shinchan-pose="excited"]')).toBeInTheDocument();
-    expect(wonderlandBg.querySelector('[data-shinchan-pose="laughing"]')).toBeInTheDocument();
-    expect(document.querySelector('[data-shinchan-pose="heart"]')).toBeInTheDocument();
+    expect(document.querySelector('[data-shinchan-pose]')).not.toBeInTheDocument();
 
     expect(screen.getByText(/MAHITHA’S SECRET SCRAPBOOK/i)).toBeInTheDocument();
     expect(screen.getByText(/mahitha's secret scrapbook ♡/i)).toBeInTheDocument();
@@ -69,9 +63,9 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     fireEvent.click(screen.getByRole('button', { name: /need a tiny hint\?/i }));
     expect(screen.getByText(/try typing 0105, madhu, or sista ♡/i)).toBeInTheDocument();
 
-    // Correct clue unlocks into IntroScreen (still closed cover, unlatched, with gift Shinchan)
+    // Correct clue unlocks into IntroScreen (still closed cover, unlatched)
     await unlockDiary('madhu');
-    expect(document.querySelector('[data-shinchan-pose="gift"]')).toBeInTheDocument();
+    expect(document.querySelector('[data-shinchan-pose]')).not.toBeInTheDocument();
     expect(screen.getByText(/UNLATCHED · READY TO OPEN/i)).toBeInTheDocument();
     expect(
       screen.getByText(/psst\.\.\. someone very special has a birthday coming up ♡/i)
@@ -89,13 +83,14 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
       expect(document.body.textContent?.toLowerCase()).not.toContain('akka');
     };
 
-    // Page 1: Birthday Cover & Hero + Live Countdown + Cake Shinchan
+    // Page 1: Birthday Cover & Hero + Live Countdown
     await waitFor(() => {
       expect(screen.getByText('HAPPY BIRTHDAY')).toBeInTheDocument();
     });
-    expect(document.querySelector('[data-shinchan-pose="cake"]')).toBeInTheDocument();
+    expect(document.querySelector('[data-shinchan-pose]')).not.toBeInTheDocument();
     expect(screen.getByText('MAHITHA ♡')).toBeInTheDocument();
-    expect(screen.getByText(/page 1 of 7 ♡/i)).toBeInTheDocument();
+    expect(screen.queryByText(/page \d+ of 7/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/CHAPTER 01/i)).not.toBeInTheDocument();
     expect(
       screen.getByText(/a little celebration for someone who makes life prettier\./i)
     ).toBeInTheDocument();
@@ -117,7 +112,7 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     await waitFor(() => {
       expect(screen.getByText(/little moments, forever memories ♡/i)).toBeInTheDocument();
     });
-    expect(screen.getByText(/page 2 of 7 ♡/i)).toBeInTheDocument();
+    expect(screen.queryByText(/page \d+ of 7/i)).not.toBeInTheDocument();
     expect(screen.queryByText('HAPPY BIRTHDAY')).not.toBeInTheDocument();
 
     const editButtons = screen.getAllByRole('button', { name: /edit/i });
@@ -175,7 +170,7 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
         screen.getByRole('button', { name: /open vintage pink envelope to read letter/i })
       ).toBeInTheDocument();
     });
-    expect(screen.getByText(/page 3 of 7 ♡/i)).toBeInTheDocument();
+    expect(screen.queryByText(/page \d+ of 7/i)).not.toBeInTheDocument();
 
     fireEvent.click(
       screen.getByRole('button', { name: /open vintage pink envelope to read letter/i })
@@ -192,7 +187,7 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     await waitFor(() => {
       expect(screen.getByText('Your beautiful smile')).toBeInTheDocument();
     });
-    expect(screen.getByText(/page 4 of 7 ♡/i)).toBeInTheDocument();
+    expect(screen.queryByText(/page \d+ of 7/i)).not.toBeInTheDocument();
 
     const reminderTitles = [
       'Your beautiful smile',
@@ -209,6 +204,7 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     }
     fireEvent.click(screen.getByText('Your beautiful smile'));
     expect(screen.getByText(/♡ opened/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /close reminder note/i }));
     assertNoForbiddenWord();
 
     // Flip to Page 5: 4 Open When Envelopes
@@ -216,7 +212,7 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     await waitFor(() => {
       expect(screen.getByText("Open when you're sad.")).toBeInTheDocument();
     });
-    expect(screen.getByText(/page 5 of 7 ♡/i)).toBeInTheDocument();
+    expect(screen.queryByText(/page \d+ of 7/i)).not.toBeInTheDocument();
 
     const envelopePrompts = [
       "Open when you're sad.",
@@ -234,13 +230,13 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     fireEvent.click(screen.getByRole('button', { name: /tuck back into envelope/i }));
     assertNoForbiddenWord();
 
-    // Flip to Page 6: Birthday Cake Wish Interaction + Party Popper Shinchan
+    // Flip to Page 6: Birthday Cake Wish Interaction
     fireEvent.click(screen.getByRole('button', { name: /next page/i }));
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /make a wish, sista ♡/i })).toBeInTheDocument();
     });
-    expect(document.querySelector('[data-shinchan-pose="popper"]')).toBeInTheDocument();
-    expect(screen.getByText(/page 6 of 7 ♡/i)).toBeInTheDocument();
+    expect(document.querySelector('[data-shinchan-pose]')).not.toBeInTheDocument();
+    expect(screen.queryByText(/page \d+ of 7/i)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /make a wish, sista ♡/i }));
     await waitFor(() => {
@@ -255,7 +251,7 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     await waitFor(() => {
       expect(screen.getByText('Dear Sista,')).toBeInTheDocument();
     });
-    expect(screen.getByText(/page 7 of 7 ♡/i)).toBeInTheDocument();
+    expect(screen.queryByText(/page \d+ of 7/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/sista coupons & scratch-off reveal/i)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/scratch-off foil card/i)).not.toBeInTheDocument();
     expect(screen.getByText('Happy Birthday, Mahitha!')).toBeInTheDocument();
@@ -264,7 +260,7 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     // Previous button navigates back to Page 6
     fireEvent.click(screen.getByRole('button', { name: /previous page/i }));
     await waitFor(() => {
-      expect(screen.getByText(/page 6 of 7 ♡/i)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /make a wish, sista ♡/i })).toBeInTheDocument();
     });
 
     // Floating music box is removed

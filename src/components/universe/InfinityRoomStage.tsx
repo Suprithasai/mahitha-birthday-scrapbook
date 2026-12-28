@@ -5,7 +5,6 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Infinity as InfinityIcon,
   Pencil,
   Plus,
   Trash2,
@@ -39,9 +38,6 @@ const TAPES: TapeStyle[] = [
 ];
 const STICKERS: StickerType[] = ['heart', 'daisy', 'bow', 'butterfly', 'cherry', 'sparkle'];
 
-/**
- * Loads ONLY real user-uploaded photos (never inventing fake placeholder memories).
- */
 function loadRealUploadedPhotos(): InfinityMemoryItem[] {
   try {
     const saved = window.localStorage.getItem(INFINITY_STORAGE_KEY);
@@ -183,127 +179,132 @@ export const InfinityRoomStage: React.FC<InfinityRoomStageProps> = ({
   const openPhoto = openIndex !== null ? photos[openIndex] : null;
 
   return (
-    <div className="space-y-6 text-center">
+    <div className="space-y-3 text-center max-w-4xl mx-auto">
       <div>
-        <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#3A2454] border border-[#7E5FA3] text-[#FBE0EC] text-xs tracking-[0.2em] uppercase font-semibold mb-2">
-          <InfinityIcon className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>the infinity room</span>
-        </span>
-        <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-[#FFFDF8]">
+        <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#FFFDF8]">
           Our Infinite Scrapbook Gallery ♾️
         </h2>
-        <p className="mt-2 font-serif italic text-lg text-[#EAD6E8]">
+        <p className="font-serif italic text-xs sm:text-sm text-[#EAD6E8]">
           upload your real photos together and tap any picture to open it like a scrapbook page
         </p>
 
-        <div className="mt-4">
+        <div className="mt-2.5">
           <button
             type="button"
-            onClick={() => setIsAddOpen((v) => !v)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#B6243B] hover:bg-[#92162B] text-[#FFFDF8] text-xs sm:text-sm font-semibold shadow-md cursor-pointer transition-colors"
+            onClick={() => setIsAddOpen(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#B6243B] hover:bg-[#92162B] text-[#FFFDF8] text-xs font-semibold shadow-md cursor-pointer transition-colors"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             <span>add your own photo &amp; caption</span>
           </button>
         </div>
       </div>
 
-      {/* Add Photo Form */}
+      {/* Add Photo Modal */}
       <AnimatePresence>
         {isAddOpen && (
-          <motion.form
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            onSubmit={handleAddPhoto}
-            className="max-w-md mx-auto bg-[#FFFDF8] border-2 border-[#EBC6D1] rounded-2xl p-5 space-y-3 text-left scrapbook-shadow-lg"
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsAddOpen(false)}
+            className="fixed inset-0 z-50 bg-[#140B24]/70 backdrop-blur-xs flex items-center justify-center p-4"
           >
-            <div className="flex items-center justify-between">
-              <p className="font-hand text-2xl text-[#B6243B]">pin to the infinity room ♡</p>
+            <motion.form
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              onSubmit={handleAddPhoto}
+              className="relative max-w-md w-full bg-[#FFFDF8] border-2 border-[#EBC6D1] rounded-3xl p-5 space-y-3 text-left scrapbook-shadow-lg"
+            >
+              <div className="flex items-center justify-between">
+                <p className="font-hand text-2xl text-[#B6243B]">pin to the infinity room ♡</p>
+                <button
+                  type="button"
+                  onClick={() => setIsAddOpen(false)}
+                  aria-label="Close upload form"
+                  className="p-1.5 rounded-full hover:bg-[#FCECF0] text-[#7A564D] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <input
+                ref={addFileRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                aria-label="Upload infinity room photo"
+                className="hidden"
+              />
+
               <button
                 type="button"
-                onClick={() => setIsAddOpen(false)}
-                aria-label="Close upload form"
-                className="p-1 rounded-full hover:bg-[#FCECF0] text-[#7A564D] cursor-pointer"
+                onClick={() => addFileRef.current?.click()}
+                className="w-full py-4 px-4 rounded-xl border-2 border-dashed border-[#DFB0BE] bg-[#FAF2E6] hover:bg-[#FCECF0] flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors"
               >
-                <X className="w-4 h-4" />
+                {previewSrc ? (
+                  <img
+                    src={previewSrc}
+                    alt="Infinity room photo preview"
+                    className="max-h-36 rounded-lg object-cover"
+                  />
+                ) : (
+                  <>
+                    <Upload className="w-6 h-6 text-[#B6243B]" />
+                    <span className="text-xs font-medium text-[#6C4941]">
+                      choose a real photo from your device
+                    </span>
+                  </>
+                )}
               </button>
-            </div>
 
-            <input
-              ref={addFileRef}
-              type="file"
-              accept="image/*"
-              onChange={handleFileChange}
-              aria-label="Upload infinity room photo"
-              className="hidden"
-            />
+              <input
+                type="text"
+                placeholder="personal caption for this memory..."
+                value={captionInput}
+                onChange={(e) => setCaptionInput(e.target.value)}
+                aria-label="Infinity photo caption"
+                className="w-full px-3.5 py-2 rounded-xl bg-[#FAF2E6] border border-[#E5C1CB] font-hand text-xl text-[#4E342E]"
+              />
+              <input
+                type="text"
+                placeholder="date or label (optional)"
+                value={dateInput}
+                onChange={(e) => setDateInput(e.target.value)}
+                aria-label="Infinity photo date label"
+                className="w-full px-3.5 py-2 rounded-xl bg-[#FAF2E6] border border-[#E5C1CB] text-xs text-[#4E342E]"
+              />
 
-            <button
-              type="button"
-              onClick={() => addFileRef.current?.click()}
-              className="w-full py-5 px-4 rounded-xl border-2 border-dashed border-[#DFB0BE] bg-[#FAF2E6] hover:bg-[#FCECF0] flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors"
-            >
-              {previewSrc ? (
-                <img
-                  src={previewSrc}
-                  alt="Infinity room photo preview"
-                  className="max-h-40 rounded-lg object-cover"
-                />
-              ) : (
-                <>
-                  <Upload className="w-6 h-6 text-[#B6243B]" />
-                  <span className="text-xs font-medium text-[#6C4941]">
-                    choose a real photo from your device
-                  </span>
-                </>
-              )}
-            </button>
+              {uploadError && <p className="text-xs text-[#B6243B]">{uploadError}</p>}
 
-            <input
-              type="text"
-              placeholder="personal caption for this memory..."
-              value={captionInput}
-              onChange={(e) => setCaptionInput(e.target.value)}
-              aria-label="Infinity photo caption"
-              className="w-full px-3.5 py-2 rounded-xl bg-[#FAF2E6] border border-[#E5C1CB] font-hand text-xl text-[#4E342E]"
-            />
-            <input
-              type="text"
-              placeholder="date or label (optional)"
-              value={dateInput}
-              onChange={(e) => setDateInput(e.target.value)}
-              aria-label="Infinity photo date label"
-              className="w-full px-3.5 py-2 rounded-xl bg-[#FAF2E6] border border-[#E5C1CB] text-xs text-[#4E342E]"
-            />
-
-            {uploadError && <p className="text-xs text-[#B6243B]">{uploadError}</p>}
-
-            <button
-              type="submit"
-              className="w-full py-2.5 rounded-full bg-[#B6243B] hover:bg-[#92162B] text-[#FFFDF8] text-xs font-semibold cursor-pointer transition-colors"
-            >
-              pin photo to infinity room ✨
-            </button>
-          </motion.form>
+              <button
+                type="submit"
+                className="w-full py-2.5 rounded-full bg-[#B6243B] hover:bg-[#92162B] text-[#FFFDF8] text-xs font-semibold cursor-pointer transition-colors"
+              >
+                pin photo to infinity room ✨
+              </button>
+            </motion.form>
+          </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Gallery Grid or Honest Empty Scrapbook Slot */}
+      {/* Honest Empty Slot OR Horizontal Snap Polaroid Filmstrip */}
       {photos.length === 0 ? (
-        <div className="max-w-md mx-auto bg-[#FFFDF8]/95 border-2 border-dashed border-[#E7B5C4] rounded-[24px] p-7 text-center scrapbook-shadow">
-          <div className="mx-auto w-14 h-14 rounded-full bg-[#FCE8EE] flex items-center justify-center mb-3">
-            <Camera className="w-7 h-7 text-[#B6243B]" aria-hidden="true" />
+        <div className="max-w-md mx-auto bg-[#FFFDF8]/95 border-2 border-dashed border-[#E7B5C4] rounded-[24px] p-5 text-center scrapbook-shadow">
+          <div className="mx-auto w-11 h-11 rounded-full bg-[#FCE8EE] flex items-center justify-center mb-2">
+            <Camera className="w-5 h-5 text-[#B6243B]" aria-hidden="true" />
           </div>
-          <p className="font-hand text-2xl text-[#B6243B]">
+          <p className="font-hand text-xl sm:text-2xl text-[#B6243B]">
             your infinity room is waiting for your real photos ♡
           </p>
-          <p className="mt-1.5 font-serif italic text-base text-[#7A564D]">
+          <p className="mt-1 font-serif italic text-xs sm:text-sm text-[#7A564D]">
             click &ldquo;add your own photo &amp; caption&rdquo; above to add real snapshots together — no fake placeholders here!
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        <div className="flex items-stretch gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar py-2 px-2">
           {photos.map((photo, idx) => (
             <motion.button
               key={photo.id}
@@ -312,33 +313,33 @@ export const InfinityRoomStage: React.FC<InfinityRoomStageProps> = ({
                 setOpenIndex(idx);
                 setIsEditingCaption(false);
               }}
-              whileHover={{ y: -6, rotate: 0, scale: 1.02 }}
-              className="group relative bg-[#FFFDF8] border border-[#E7D3CA] rounded-lg p-3 pb-5 scrapbook-shadow text-left cursor-pointer transition-all"
-              style={{ transform: `rotate(${idx % 2 === 0 ? -1.8 : 1.8}deg)` }}
+              whileHover={{ y: -4, rotate: 0, scale: 1.02 }}
+              className="group relative w-[180px] sm:w-[205px] shrink-0 snap-center bg-[#FFFDF8] border border-[#E7D3CA] rounded-lg p-2.5 pb-3.5 scrapbook-shadow text-left cursor-pointer transition-all"
+              style={{ transform: `rotate(${idx % 2 === 0 ? -1.5 : 1.5}deg)` }}
             >
               <WashiTape
                 styleVariant={photo.tapeStyle}
-                className="absolute -top-3 left-1/2 -translate-x-1/2 w-20"
+                className="absolute -top-3 left-1/2 -translate-x-1/2 w-16 scale-90"
               />
-              <div className="aspect-[4/4.2] w-full overflow-hidden rounded-xs bg-[#FAF2E6]">
+              <div className="h-[145px] sm:h-[165px] w-full overflow-hidden rounded-xs bg-[#FAF2E6]">
                 <img
                   src={photo.src}
                   alt={photo.caption}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
-              <p className="mt-3 font-hand text-xl text-[#4E342E] leading-snug line-clamp-2">
+              <p className="mt-2 font-hand text-lg text-[#4E342E] leading-tight line-clamp-2">
                 {photo.caption}
               </p>
-              <span className="block mt-1 text-[10px] uppercase tracking-[0.18em] text-[#9A7870]">
-                tap to open scrapbook page →
+              <span className="block mt-0.5 text-[9px] uppercase tracking-[0.16em] text-[#9A7870]">
+                tap to open page →
               </span>
             </motion.button>
           ))}
         </div>
       )}
 
-      {/* Scrapbook-Page Lightbox Modal for Opened Photo */}
+      {/* Scrapbook-Page Modal */}
       <AnimatePresence>
         {openPhoto && openIndex !== null && (
           <motion.div
@@ -348,15 +349,11 @@ export const InfinityRoomStage: React.FC<InfinityRoomStageProps> = ({
             className="fixed inset-0 z-50 bg-[#1B1028]/75 backdrop-blur-xs flex items-center justify-center p-4"
           >
             <motion.div
-              initial={{ scale: 0.92, y: 16 }}
+              initial={{ scale: 0.92, y: 14 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.94 }}
-              className="relative max-w-md w-full bg-[#FFFDF8] border-2 border-[#EBC6D1] rounded-[24px] p-5 sm:p-6 scrapbook-shadow-lg text-left"
+              className="relative max-w-md w-full bg-[#FFFDF8] border-2 border-[#EBC6D1] rounded-[24px] p-5 scrapbook-shadow-lg text-left"
             >
-              <WashiTape
-                styleVariant={openPhoto.tapeStyle}
-                className="absolute -top-3 left-8 -rotate-6"
-              />
               <button
                 type="button"
                 onClick={() => setOpenIndex(null)}
@@ -366,10 +363,10 @@ export const InfinityRoomStage: React.FC<InfinityRoomStageProps> = ({
                 <X className="w-4 h-4" />
               </button>
 
-              <div className="flex items-center gap-2 mb-3 pt-1">
-                <ScrapbookSticker type={openPhoto.sticker} className="w-7 h-7" />
-                <span className="text-[11px] uppercase tracking-[0.18em] text-[#9A7870]">
-                  {openPhoto.dateLabel} · page {openIndex + 1} of {photos.length}
+              <div className="flex items-center gap-2 mb-2.5">
+                <ScrapbookSticker type={openPhoto.sticker} className="w-6 h-6" />
+                <span className="text-[10px] uppercase tracking-[0.18em] text-[#9A7870]">
+                  {openPhoto.dateLabel} · {openIndex + 1} / {photos.length}
                 </span>
               </div>
 
@@ -382,7 +379,7 @@ export const InfinityRoomStage: React.FC<InfinityRoomStageProps> = ({
               </div>
 
               {isEditingCaption ? (
-                <form onSubmit={handleSaveCaption} className="mt-4 space-y-2">
+                <form onSubmit={handleSaveCaption} className="mt-3 space-y-2">
                   <input
                     type="text"
                     value={captionDraft}
@@ -408,7 +405,7 @@ export const InfinityRoomStage: React.FC<InfinityRoomStageProps> = ({
                   </div>
                 </form>
               ) : (
-                <div className="mt-4 flex items-start justify-between gap-2">
+                <div className="mt-3 flex items-start justify-between gap-2">
                   <p className="font-hand text-2xl text-[#4E342E] leading-snug">
                     {openPhoto.caption}
                   </p>
@@ -437,12 +434,10 @@ export const InfinityRoomStage: React.FC<InfinityRoomStageProps> = ({
               )}
 
               {photos.length > 1 && (
-                <div className="mt-4 pt-3 border-t border-dashed border-[#E6CFC7] flex items-center justify-between">
+                <div className="mt-3 pt-2.5 border-t border-dashed border-[#E6CFC7] flex items-center justify-between">
                   <button
                     type="button"
-                    onClick={() =>
-                      setOpenIndex((openIndex - 1 + photos.length) % photos.length)
-                    }
+                    onClick={() => setOpenIndex((openIndex - 1 + photos.length) % photos.length)}
                     className="inline-flex items-center gap-1 text-xs text-[#7A564D] hover:text-[#B6243B] cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" />
@@ -465,21 +460,17 @@ export const InfinityRoomStage: React.FC<InfinityRoomStageProps> = ({
 
       {/* Final Unexpected Surprise Glowing Button */}
       {showFinalTrigger && (
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="pt-4"
-        >
+        <div className="pt-1">
           <motion.button
             type="button"
             onClick={onTriggerFinale}
             animate={{ scale: [1, 1.03, 1] }}
             transition={{ duration: 2.2, repeat: Infinity }}
-            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#F9D59B] via-[#FADADD] to-[#E8D5F8] text-[#4E342E] font-editorial font-bold text-base sm:text-lg shadow-[0_0_28px_rgba(250,218,221,0.75)] cursor-pointer hover:brightness-105 transition-all"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#F9D59B] via-[#FADADD] to-[#E8D5F8] text-[#4E342E] font-editorial font-bold text-sm sm:text-base shadow-[0_0_24px_rgba(250,218,221,0.75)] cursor-pointer hover:brightness-105 transition-all"
           >
             <span>Do you really think this is the end?</span>
           </motion.button>
-        </motion.div>
+        </div>
       )}
     </div>
   );

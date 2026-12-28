@@ -59,6 +59,31 @@
   }
 }
 
+/* Sleek pearl-cream frosted glass surface for full-screen story slides */
+.story-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 253, 249, 0.86) 0%,
+    rgba(254, 244, 247, 0.80) 55%,
+    rgba(249, 243, 255, 0.82) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 24px 60px -18px rgba(146, 22, 43, 0.16),
+    0 8px 24px -10px rgba(78, 52, 46, 0.12);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Subtle vintage paper grain overlay using inline SVG noise */
 .vintage-paper-bg {
   background-color: #FDF9F3;

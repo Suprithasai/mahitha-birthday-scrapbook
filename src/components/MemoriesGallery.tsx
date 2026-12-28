@@ -1,6 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Camera, Check, Pencil, Plus, RotateCcw, Trash2, Upload, X } from 'lucide-react';
+import {
+  Camera,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
 import {
   birthdayConfig,
   type MemoryPhoto,
@@ -9,7 +20,6 @@ import {
 } from '../config/birthdayConfig';
 import { ScrapbookSticker, WashiTape } from './ScrapbookDecorations';
 import { resizeImageToDataUrl } from '../utils/imageUtils';
-import { ShinchanCharacter } from './shinchan/ShinchanCharacter';
 
 const STORAGE_KEY = 'mahitha_scrapbook_memories_v1';
 
@@ -61,6 +71,7 @@ export const MemoriesGallery: React.FC = () => {
 
   const replaceInputRef = useRef<HTMLInputElement>(null);
   const replaceTargetIdRef = useRef<string | null>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -81,6 +92,13 @@ export const MemoriesGallery: React.FC = () => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isUploadOpen, selectedMemory]);
+
+  const scrollStrip = (dir: -1 | 1) => {
+    const el = stripRef.current;
+    if (el && typeof el.scrollBy === 'function') {
+      el.scrollBy({ left: dir * 240, behavior: 'smooth' });
+    }
+  };
 
   const handleFileSelect = async (file: File | undefined) => {
     if (!file) return;
@@ -103,7 +121,7 @@ export const MemoriesGallery: React.FC = () => {
       setUploadError('Please choose a photo first ♡');
       return;
     }
-    const rotations = [-3.1, 2.4, -2.1, 3.0, -1.6, 2.2];
+    const rotations = [-2.6, 2.1, -1.8, 2.5, -1.4, 1.9];
     const item: MemoryPhoto = {
       id: `user-${Date.now()}`,
       src: newPhotoPreview,
@@ -171,8 +189,10 @@ export const MemoriesGallery: React.FC = () => {
     memories.some((m, i) => m.isUserUploaded || m.caption !== birthdayConfig.memories.items[i]?.caption);
 
   return (
-    <section id="memories" className="relative py-2 sm:py-3 px-1 sm:px-2 max-w-5xl mx-auto">
-      {/* Hidden input for replacing any existing Polaroid's photo directly */}
+    <section
+      id="memories"
+      className="relative w-full max-w-5xl mx-auto rounded-[28px] border border-white/85 story-glass px-4 py-4 sm:px-7 sm:py-5"
+    >
       <input
         ref={replaceInputRef}
         type="file"
@@ -182,37 +202,26 @@ export const MemoriesGallery: React.FC = () => {
         aria-label="Replace polaroid photo"
       />
 
-      {/* Section Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.6 }}
-        className="text-center max-w-2xl mx-auto mb-5"
-      >
-        <div className="flex items-center justify-center gap-2 mb-1">
-          <ShinchanCharacter pose="excited" animateMode="bounce" className="w-14 h-16" />
-          <span className="inline-block px-3.5 py-1 rounded-full bg-[#FADADD] text-[#92162B] text-xs tracking-[0.2em] uppercase font-semibold">
-            our little memories
-          </span>
+      {/* Compact Section Header + Upload Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 mb-3">
+        <div className="text-center sm:text-left">
+          <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#4E342E] leading-tight">
+            {birthdayConfig.memories.title}
+          </h2>
+          <p className="font-serif italic text-xs sm:text-sm text-[#7A564D]">
+            swipe or scroll sideways · tap any photo to zoom, edit, or swap
+          </p>
         </div>
-        <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-[#4E342E]">
-          {birthdayConfig.memories.title}
-        </h2>
-        <p className="mt-1.5 font-serif italic text-base sm:text-lg text-[#7A564D]">
-          {birthdayConfig.memories.subtitle}
-        </p>
 
-        {/* Action Toolbar */}
-        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
+        <div className="flex flex-wrap items-center justify-center gap-2 shrink-0">
           <motion.button
             type="button"
             onClick={() => setIsUploadOpen(true)}
-            whileHover={{ scale: 1.03, y: -1 }}
+            whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#B6243B] hover:bg-[#92162B] text-[#FFFDF8] text-sm font-medium shadow-md cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#B6243B] hover:bg-[#92162B] text-[#FFFDF8] text-xs font-medium shadow-sm cursor-pointer transition-colors"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             <span>upload your own photo</span>
           </motion.button>
 
@@ -220,124 +229,139 @@ export const MemoriesGallery: React.FC = () => {
             <button
               type="button"
               onClick={resetToDefaults}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#FFFDF8] border border-[#E4C9C0] hover:bg-[#FCECF0] text-[#7A564D] text-xs font-medium cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-full bg-white/85 border border-[#E4C9C0] hover:bg-[#FCECF0] text-[#7A564D] text-xs font-medium cursor-pointer transition-colors"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-3 h-3" />
               <span>reset placeholders</span>
             </button>
           )}
         </div>
-      </motion.div>
+      </div>
 
-      {/* Polaroid Scrapbook Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8 px-2">
-        {memories.map((item, idx) => (
-          <motion.article
-            key={item.id}
-            initial={{ opacity: 0, y: 20, rotate: item.rotation }}
-            whileInView={{ opacity: 1, y: 0, rotate: item.rotation }}
-            viewport={{ once: true, amount: 0.15 }}
-            whileHover={{ rotate: 0, y: -6, scale: 1.02 }}
-            transition={{ duration: 0.4, delay: Math.min(idx * 0.05, 0.25) }}
-            className="group relative bg-[#FFFDF8] p-3 pb-5 rounded-[4px] border border-[#EADAD2] scrapbook-shadow"
-          >
-            {/* Washi Tape */}
-            <WashiTape
-              styleVariant={item.tapeStyle}
-              className="absolute -top-3.5 left-1/2 -translate-x-1/2 -rotate-2 z-10"
-            />
+      {/* Zero-Vertical-Scroll Horizontal Polaroid Filmstrip */}
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => scrollStrip(-1)}
+          aria-label="Scroll polaroids left"
+          className="hidden sm:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-[#FADADD] border border-[#EBC6D1] items-center justify-center text-[#4E342E] shadow-md cursor-pointer"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
 
-            {/* Corner Scrapbook Sticker */}
-            <div className="absolute -bottom-3 -right-2 z-10 transform rotate-6 transition-transform group-hover:scale-110">
-              <ScrapbookSticker type={item.sticker} className="w-10 h-10" />
-            </div>
+        <button
+          type="button"
+          onClick={() => scrollStrip(1)}
+          aria-label="Scroll polaroids right"
+          className="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-[#FADADD] border border-[#EBC6D1] items-center justify-center text-[#4E342E] shadow-md cursor-pointer"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
 
-            {/* Polaroid Image Frame */}
-            <div className="relative aspect-square overflow-hidden bg-[#FAF2E6] border border-[#EFE3DC]">
-              <button
-                type="button"
-                onClick={() => setSelectedMemory(item)}
-                className="w-full h-full block cursor-pointer focus:outline-none"
-                aria-label={`View polaroid: ${item.caption}`}
-              >
-                <img
-                  src={item.src}
-                  alt={item.caption}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  loading="lazy"
-                />
-              </button>
+        <div
+          ref={stripRef}
+          className="flex items-stretch gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar py-3 px-2"
+        >
+          {memories.map((item) => (
+            <motion.article
+              key={item.id}
+              whileHover={{ rotate: 0, y: -4, scale: 1.02 }}
+              style={{ rotate: item.rotation }}
+              className="group relative w-[186px] sm:w-[208px] shrink-0 snap-center bg-[#FFFDF8] p-2.5 pb-3.5 rounded-lg border border-[#EADAD2] scrapbook-shadow transition-transform"
+            >
+              <WashiTape
+                styleVariant={item.tapeStyle}
+                className="absolute -top-3 left-1/2 -translate-x-1/2 -rotate-2 z-10 scale-90"
+              />
 
-              {/* Quick Photo Actions Overlay */}
-              <div className="absolute top-2 right-2 flex items-center gap-1.5 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+              <div className="absolute -bottom-2.5 -right-2 z-10 transform rotate-6">
+                <ScrapbookSticker type={item.sticker} className="w-8 h-8" />
+              </div>
+
+              <div className="relative h-[150px] sm:h-[168px] overflow-hidden bg-[#FAF2E6] border border-[#EFE3DC] rounded-xs">
                 <button
                   type="button"
-                  onClick={() => triggerReplacePhoto(item.id)}
-                  title="Replace this photo"
-                  className="p-2 rounded-full bg-[#FFFDF8]/92 text-[#4E342E] hover:text-[#B6243B] shadow-sm cursor-pointer"
+                  onClick={() => setSelectedMemory(item)}
+                  className="w-full h-full block cursor-pointer focus:outline-none"
+                  aria-label={`View polaroid: ${item.caption}`}
                 >
-                  <Camera className="w-3.5 h-3.5" />
-                </button>
-                {item.isUserUploaded && memories.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => deleteMemory(item.id)}
-                    title="Remove photo"
-                    className="p-2 rounded-full bg-[#FFFDF8]/92 text-[#4E342E] hover:text-[#B6243B] shadow-sm cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Handwritten Caption & Date */}
-            <div className="mt-4 px-1">
-              <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.16em] text-[#A27F75] mb-1">
-                <span>{item.dateLabel}</span>
-                {editingId !== item.id && (
-                  <button
-                    type="button"
-                    onClick={() => startEditingCaption(item)}
-                    className="inline-flex items-center gap-1 text-[10px] hover:text-[#B6243B] cursor-pointer"
-                    title="Edit caption"
-                  >
-                    <Pencil className="w-3 h-3" />
-                    <span>edit</span>
-                  </button>
-                )}
-              </div>
-
-              {editingId === item.id ? (
-                <div className="flex items-center gap-1.5 mt-1">
-                  <input
-                    type="text"
-                    value={captionDraft}
-                    onChange={(e) => setCaptionDraft(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') saveCaption(item.id);
-                      if (e.key === 'Escape') setEditingId(null);
-                    }}
-                    className="w-full px-2.5 py-1 text-base font-hand bg-[#FCECF0] border border-[#E5B8C4] rounded-md focus:outline-none focus:border-[#B6243B]"
-                    autoFocus
+                  <img
+                    src={item.src}
+                    alt={item.caption}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    loading="lazy"
                   />
+                </button>
+
+                <div className="absolute top-1.5 right-1.5 flex items-center gap-1 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                   <button
                     type="button"
-                    onClick={() => saveCaption(item.id)}
-                    className="p-1.5 rounded-md bg-[#B6243B] text-white cursor-pointer"
-                    aria-label="Save caption"
+                    onClick={() => triggerReplacePhoto(item.id)}
+                    title="Replace this photo"
+                    className="p-1.5 rounded-full bg-white/92 text-[#4E342E] hover:text-[#B6243B] shadow-sm cursor-pointer"
                   >
-                    <Check className="w-3.5 h-3.5" />
+                    <Camera className="w-3.5 h-3.5" />
                   </button>
+                  {item.isUserUploaded && memories.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => deleteMemory(item.id)}
+                      title="Remove photo"
+                      className="p-1.5 rounded-full bg-white/92 text-[#4E342E] hover:text-[#B6243B] shadow-sm cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
-              ) : (
-                <p className="font-hand text-2xl text-[#4E342E] leading-snug min-h-[2.2rem]">
-                  {item.caption}
-                </p>
-              )}
-            </div>
-          </motion.article>
-        ))}
+              </div>
+
+              <div className="mt-2.5 px-0.5">
+                <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.16em] text-[#A27F75]">
+                  <span>{item.dateLabel}</span>
+                  {editingId !== item.id && (
+                    <button
+                      type="button"
+                      onClick={() => startEditingCaption(item)}
+                      className="inline-flex items-center gap-0.5 text-[10px] hover:text-[#B6243B] cursor-pointer"
+                      title="Edit caption"
+                    >
+                      <Pencil className="w-2.5 h-2.5" />
+                      <span>edit</span>
+                    </button>
+                  )}
+                </div>
+
+                {editingId === item.id ? (
+                  <div className="flex items-center gap-1 mt-1">
+                    <input
+                      type="text"
+                      value={captionDraft}
+                      onChange={(e) => setCaptionDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') saveCaption(item.id);
+                        if (e.key === 'Escape') setEditingId(null);
+                      }}
+                      className="w-full px-2 py-0.5 text-sm font-hand bg-[#FCECF0] border border-[#E5B8C4] rounded-md focus:outline-none focus:border-[#B6243B]"
+                      autoFocus
+                    />
+                    <button
+                      type="button"
+                      onClick={() => saveCaption(item.id)}
+                      className="p-1 rounded-md bg-[#B6243B] text-white cursor-pointer"
+                      aria-label="Save caption"
+                    >
+                      <Check className="w-3 h-3" />
+                    </button>
+                  </div>
+                ) : (
+                  <p className="mt-0.5 font-hand text-lg sm:text-xl text-[#4E342E] leading-tight line-clamp-2 min-h-[2.4rem]">
+                    {item.caption}
+                  </p>
+                )}
+              </div>
+            </motion.article>
+          ))}
+        </div>
       </div>
 
       {/* Upload Photo Modal */}
@@ -355,7 +379,7 @@ export const MemoriesGallery: React.FC = () => {
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.94, y: 18, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-md bg-[#FFFDF8] border-2 border-[#ECC8D1] rounded-3xl p-6 sm:p-7 scrapbook-shadow-lg max-h-[90vh] overflow-y-auto"
+              className="relative w-full max-w-md bg-[#FFFDF8] border-2 border-[#ECC8D1] rounded-3xl p-6 sm:p-7 scrapbook-shadow-lg max-h-[90dvh] overflow-y-auto"
             >
               <button
                 type="button"
@@ -374,7 +398,6 @@ export const MemoriesGallery: React.FC = () => {
               </p>
 
               <form onSubmit={handleAddMemory} className="mt-5 space-y-4">
-                {/* Dropzone */}
                 <label
                   onDragOver={(e) => {
                     e.preventDefault();
@@ -403,7 +426,7 @@ export const MemoriesGallery: React.FC = () => {
                       <img
                         src={newPhotoPreview}
                         alt="Uploaded memory preview"
-                        className="w-44 h-44 object-cover mx-auto rounded-lg border-4 border-white shadow-sm"
+                        className="w-40 h-40 object-cover mx-auto rounded-lg border-4 border-white shadow-sm"
                       />
                       <span className="inline-block text-xs text-[#92162B] underline">
                         click to pick a different photo
@@ -503,7 +526,7 @@ export const MemoriesGallery: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* Lightbox Modal for Inspecting / Editing a Polaroid */}
+      {/* Lightbox Modal for Inspecting a Polaroid */}
       <AnimatePresence>
         {selectedMemory && (
           <motion.div

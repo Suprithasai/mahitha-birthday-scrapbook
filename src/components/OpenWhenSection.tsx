@@ -8,7 +8,6 @@ import {
   VintageStamp,
   WashiTape,
 } from './ScrapbookDecorations';
-import { ShinchanCharacter } from './shinchan/ShinchanCharacter';
 
 const TINT_STYLES: Record<
   OpenWhenEnvelope['tint'],
@@ -59,49 +58,36 @@ export const OpenWhenSection: React.FC = () => {
   };
 
   return (
-    <section id="open-when" className="relative py-2 sm:py-3 px-1 sm:px-2 max-w-4xl mx-auto">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.6 }}
-        className="text-center max-w-xl mx-auto mb-5"
-      >
-        <div className="flex items-center justify-center gap-2 mb-1">
-          <ShinchanCharacter pose="sleepy" animateMode="float" className="w-14 h-16" />
-          <span className="inline-block px-3.5 py-1 rounded-full bg-[#FADADD] text-[#92162B] text-xs tracking-[0.2em] uppercase font-semibold">
-            for later moments
-          </span>
-        </div>
-        <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-[#4E342E]">
+    <section
+      id="open-when"
+      className="relative w-full max-w-3xl mx-auto rounded-[28px] border border-white/85 story-glass px-4 py-4 sm:px-7 sm:py-5"
+    >
+      <div className="mb-3 sm:mb-4 text-center">
+        <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#4E342E] leading-tight">
           {birthdayConfig.openWhen.sectionTitle}
         </h2>
-        <p className="mt-1.5 font-serif italic text-base sm:text-lg text-[#7A564D]">
+        <p className="font-serif italic text-xs sm:text-sm text-[#7A564D]">
           {birthdayConfig.openWhen.sectionSubtitle}
         </p>
-      </motion.div>
+      </div>
 
-      {/* Four Scrapbook Envelopes */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {/* Compact 2x2 Envelope Grid on Every Screen */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         {birthdayConfig.openWhen.envelopes.map((env, idx) => {
           const palette = TINT_STYLES[env.tint];
           const wasOpened = Boolean(openedIds[env.id]);
-          const tilt = idx % 2 === 0 ? -1.2 : 1.2;
+          const tilt = idx % 2 === 0 ? -0.8 : 0.8;
 
           return (
             <motion.button
               key={env.id}
               type="button"
               onClick={() => handleOpen(env)}
-              initial={{ opacity: 0, y: 20, rotate: tilt }}
-              whileInView={{ opacity: 1, y: 0, rotate: tilt }}
-              viewport={{ once: true, amount: 0.15 }}
-              whileHover={{ y: -5, rotate: 0, scale: 1.02 }}
+              whileHover={{ y: -3, rotate: 0, scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              transition={{ duration: 0.35, delay: idx * 0.06 }}
-              className={`group relative w-full min-h-[168px] sm:min-h-[185px] aspect-[16/10] rounded-2xl border-2 ${palette.outer} ${palette.border} scrapbook-shadow hover:scrapbook-shadow-lg overflow-hidden text-left cursor-pointer`}
+              style={{ rotate: tilt }}
+              className={`group relative w-full h-[126px] sm:h-[160px] rounded-2xl border-2 ${palette.outer} ${palette.border} scrapbook-shadow overflow-hidden text-left cursor-pointer transition-shadow hover:shadow-lg`}
             >
-              {/* Envelope Fold SVG */}
               <svg
                 viewBox="0 0 400 240"
                 preserveAspectRatio="none"
@@ -121,8 +107,7 @@ export const OpenWhenSection: React.FC = () => {
                 />
               </svg>
 
-              {/* Stamp */}
-              <div className="absolute top-3.5 right-4 z-10 rotate-4">
+              <div className="hidden sm:block absolute top-2.5 right-3 z-10 rotate-3 scale-75 origin-top-right">
                 <VintageStamp
                   text={env.stampText}
                   subtext={wasOpened ? 'READ ♡' : 'SISTA'}
@@ -130,21 +115,17 @@ export const OpenWhenSection: React.FC = () => {
                 />
               </div>
 
-              {/* Sticker Seal on Flap Tip */}
-              <div className="absolute left-1/2 top-[43%] -translate-x-1/2 -translate-y-1/2 z-10 transition-transform duration-300 group-hover:scale-110">
-                <ScrapbookSticker type={env.sticker} className="w-11 h-11 sm:w-12 sm:h-12" />
+              <div className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 z-10 transition-transform duration-300 group-hover:scale-110">
+                <ScrapbookSticker type={env.sticker} className="w-8 h-8 sm:w-10 sm:h-10" />
               </div>
 
-              {/* Handwritten Label */}
-              <div className="absolute bottom-4 left-5 right-5 z-10 flex items-end justify-between gap-2">
-                <div>
-                  <p className="font-hand text-2xl sm:text-[26px] text-[#4E342E] leading-tight">
-                    {env.prompt}
-                  </p>
-                  <span className="text-[11px] uppercase tracking-[0.18em] text-[#8E6960]">
-                    {wasOpened ? 'opened — tap to read again ♡' : 'tap to unseal 🎀'}
-                  </span>
-                </div>
+              <div className="absolute bottom-2.5 left-3 right-3 sm:bottom-3 sm:left-4 sm:right-4 z-10">
+                <p className="font-hand text-lg sm:text-2xl text-[#4E342E] leading-tight line-clamp-2">
+                  {env.prompt}
+                </p>
+                <span className="block text-[9px] sm:text-[10px] uppercase tracking-[0.16em] text-[#8E6960] mt-0.5">
+                  {wasOpened ? 'opened ♡' : 'tap to unseal'}
+                </span>
               </div>
             </motion.button>
           );
@@ -162,12 +143,12 @@ export const OpenWhenSection: React.FC = () => {
             className="fixed inset-0 z-50 bg-[#4E342E]/50 backdrop-blur-xs flex items-center justify-center p-4"
           >
             <motion.div
-              initial={{ opacity: 0, y: 36, scale: 0.92, rotate: -1.5 }}
-              animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
-              exit={{ opacity: 0, y: 24, scale: 0.94 }}
+              initial={{ opacity: 0, y: 30, scale: 0.92 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.94 }}
               transition={{ type: 'spring', stiffness: 260, damping: 24 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-lg paper-lined border-2 border-[#E6C8CF] rounded-3xl scrapbook-shadow-lg px-7 py-9 sm:px-10 sm:py-11"
+              className="relative w-full max-w-lg paper-lined border-2 border-[#E6C8CF] rounded-3xl scrapbook-shadow-lg px-7 py-8 sm:px-10 sm:py-10 max-h-[85dvh] overflow-y-auto"
             >
               <WashiTape
                 styleVariant="gingham-pink"
@@ -205,7 +186,7 @@ export const OpenWhenSection: React.FC = () => {
                   {activeEnvelope.signOff}
                 </p>
 
-                <div className="mt-7 pt-3 border-t border-dashed border-[#E6CFC7] flex justify-end">
+                <div className="mt-6 pt-3 border-t border-dashed border-[#E6CFC7] flex justify-end">
                   <button
                     type="button"
                     onClick={() => setActiveEnvelope(null)}
