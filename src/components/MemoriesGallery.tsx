@@ -260,6 +260,7 @@ export const MemoriesGallery: React.FC = () => {
 
         <div
           ref={stripRef}
+          data-horizontal-scroll="true"
           className="flex items-stretch gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar py-3 px-2"
         >
           {memories.map((item) => (

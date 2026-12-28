@@ -40,6 +40,15 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     });
   }
 
+  async function goToFinalSlide() {
+    for (let i = 0; i < 6; i++) {
+      fireEvent.click(screen.getByRole('button', { name: /next page/i }));
+    }
+    await waitFor(() => {
+      expect(screen.getByText('Dear Sista,')).toBeInTheDocument();
+    });
+  }
+
   it('renders pastel Birthday Wonderland background without Shinchan or Christmas theme and unlocks closed book', async () => {
     render(<App />);
     expect(screen.queryByTestId('pixel-night-background')).not.toBeInTheDocument();
@@ -96,8 +105,13 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/live countdown to mahitha's birthday/i)).toBeInTheDocument();
 
-    // Only Page 1 is visible at a time and no top page-tab bar exists above the book
+    // Only Page 1 is visible at a time and no top tabs, bottom pill bars, dots, or early spoiler buttons exist
     expect(screen.queryByRole('navigation', { name: /scrapbook pages/i })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/slide indicators/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/first page/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /previous page/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /psst\.\.\./i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /the universe has a secret for you/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/little moments, forever memories ♡/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/polaroids/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/love letter/i)).not.toBeInTheDocument();
@@ -270,12 +284,13 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     assertNoForbiddenWord();
   }, 15000);
 
-  it('opens the Secret Birthday Surprise and runs Envelope, Typewriter Letter, 5s Countdown, Photo Replace, Voice Message, and Final Replay', async () => {
+  it('opens the Secret Birthday Surprise from the final slide and runs Envelope, Typewriter Letter, 5s Countdown, Photo Replace, Voice Message, and Final Replay', async () => {
     await enterMainScrapbook();
+    await goToFinalSlide();
 
-    // Open the hidden Secret Birthday Surprise bookmark
+    // Open the hidden Secret Birthday Surprise on the final screen
     fireEvent.click(
-      screen.getByRole('button', { name: /psst\.\.\. open hidden birthday surprise/i })
+      screen.getByRole('button', { name: /psst\.\.\. secret birthday surprise/i })
     );
 
     // 1. Secret Envelope
@@ -395,8 +410,9 @@ describe('Mahitha Birthday Scrapbook End-to-End Flow', () => {
     expect(document.body.textContent?.toLowerCase()).not.toContain('akka');
   }, 20000);
 
-  it('opens "THE UNIVERSE HAS A SECRET FOR YOU, MAHITHA" and completes Door, Sky Stars, Phone Call, Future Letter, Infinity Room, and Star Constellation Finale', async () => {
+  it('opens "THE UNIVERSE HAS A SECRET FOR YOU, MAHITHA" from the final slide and completes Door, Sky Stars, Phone Call, Future Letter, Infinity Room, and Star Constellation Finale', async () => {
     await enterMainScrapbook();
+    await goToFinalSlide();
 
     fireEvent.click(
       screen.getByRole('button', { name: /the universe has a secret for you\.\.\./i })

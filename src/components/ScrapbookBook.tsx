@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Mail, RotateCcw, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export interface BookPageDefinition {
   id: string;
@@ -13,8 +13,6 @@ interface ScrapbookBookProps {
   currentPage: number;
   direction: number;
   onPageChange: (nextIndex: number) => void;
-  onOpenSecretSurprise?: () => void;
-  onOpenUniverseExperience?: () => void;
 }
 
 const storySlideVariants = {
@@ -40,13 +38,13 @@ export const ScrapbookBook: React.FC<ScrapbookBookProps> = ({
   currentPage,
   direction,
   onPageChange,
-  onOpenSecretSurprise,
-  onOpenUniverseExperience,
 }) => {
   const totalPages = pages.length;
   const activePage = pages[currentPage];
-  const prevPage = currentPage > 0 ? pages[currentPage - 1] : null;
-  const nextPage = currentPage < totalPages - 1 ? pages[currentPage + 1] : null;
+  const hasPrev = currentPage > 0;
+  const hasNext = currentPage < totalPages - 1;
+
+  const touchStartRef = useRef<{ x: number; y: number; ignore: boolean } | null>(null);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -57,21 +55,76 @@ export const ScrapbookBook: React.FC<ScrapbookBookProps> = ({
       ) {
         return;
       }
-      if (e.key === 'ArrowRight' && currentPage < totalPages - 1) {
+      if (e.key === 'ArrowRight' && hasNext) {
         onPageChange(currentPage + 1);
-      } else if (e.key === 'ArrowLeft' && currentPage > 0) {
+      } else if (e.key === 'ArrowLeft' && hasPrev) {
         onPageChange(currentPage - 1);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentPage, totalPages, onPageChange]);
+  }, [currentPage, hasPrev, hasNext, onPageChange]);
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    const target = e.target as HTMLElement | null;
+    const ignore = Boolean(
+      target?.closest('[data-horizontal-scroll]') ||
+        (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+    );
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY, ignore };
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || start.ignore) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+
+    if (dx < 0 && hasNext) {
+      onPageChange(currentPage + 1);
+    } else if (dx > 0 && hasPrev) {
+      onPageChange(currentPage - 1);
+    }
+  };
 
   return (
-    <div className="relative z-10 h-[100dvh] w-full overflow-hidden flex flex-col justify-between px-3 sm:px-6 py-2.5 sm:py-4 max-w-6xl mx-auto">
-      {/* Main Centered Story Slide Stage (No Top Header Bar, No Page Numbers, Zero Outer Box) */}
-      <div className="flex-1 min-h-0 flex items-center justify-center w-full overflow-y-auto no-scrollbar py-1">
+    <div
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      className="relative z-10 h-[100dvh] w-full overflow-hidden flex items-center justify-center px-3 sm:px-14 md:px-16 pt-3 pb-14 md:py-4 max-w-6xl mx-auto"
+    >
+      {/* Clean Side Navigation Arrows (No bottom bar, no page numbers, no spoiler pills) */}
+      {hasPrev && (
+        <button
+          type="button"
+          onClick={() => onPageChange(currentPage - 1)}
+          aria-label="Previous page"
+          className="fixed z-30 bottom-3 left-3 md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:left-4 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/80 hover:bg-white border border-[#EBC6D1] text-[#92162B] backdrop-blur-md shadow-[0_8px_22px_-6px_rgba(146,22,43,0.22)] flex items-center justify-center cursor-pointer transition-all hover:scale-105"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+      )}
+
+      {hasNext && (
+        <button
+          type="button"
+          onClick={() => onPageChange(currentPage + 1)}
+          aria-label="Next page"
+          className="fixed z-30 bottom-3 right-3 md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:right-4 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/80 hover:bg-white border border-[#EBC6D1] text-[#92162B] backdrop-blur-md shadow-[0_8px_22px_-6px_rgba(146,22,43,0.22)] flex items-center justify-center cursor-pointer transition-all hover:scale-105"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
+      )}
+
+      {/* Centered Story Slide Stage */}
+      <div className="w-full max-h-full flex items-center justify-center overflow-y-auto no-scrollbar py-1">
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div
             key={activePage.id}
@@ -86,93 +139,6 @@ export const ScrapbookBook: React.FC<ScrapbookBookProps> = ({
             {activePage.render(onPageChange)}
           </motion.div>
         </AnimatePresence>
-      </div>
-
-      {/* Minimal Floating Bottom Story Navigation Dock */}
-      <div className="shrink-0 pt-2 flex flex-col items-center gap-1.5 z-20">
-        <div className="inline-flex flex-wrap sm:flex-nowrap items-center justify-center gap-2 sm:gap-3 px-2.5 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-[#EBC6D1]/80 shadow-[0_10px_30px_-10px_rgba(146,22,43,0.18)]">
-          <button
-            type="button"
-            onClick={() => onPageChange(currentPage - 1)}
-            disabled={!prevPage}
-            className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors ${
-              prevPage
-                ? 'bg-[#FADADD]/90 hover:bg-[#F4C2CD] text-[#4E342E] cursor-pointer'
-                : 'bg-[#FAF2E6]/80 text-[#B79B94] cursor-not-allowed'
-            }`}
-          >
-            <ChevronLeft className="w-3.5 h-3.5" />
-            <span>{prevPage ? 'Previous Page' : 'First Page'}</span>
-          </button>
-
-          {/* Subtle Dot Indicators (No Tab Names, No Numbers) */}
-          <div className="flex items-center gap-1.5 px-1" aria-label="Slide indicators">
-            {pages.map((page, idx) => {
-              const isCurrent = idx === currentPage;
-              return (
-                <button
-                  key={page.id}
-                  type="button"
-                  onClick={() => onPageChange(idx)}
-                  aria-label={`Go to page ${idx + 1}`}
-                  aria-current={isCurrent ? 'page' : undefined}
-                  className={`h-2 rounded-full transition-all cursor-pointer ${
-                    isCurrent
-                      ? 'w-5 bg-[#B6243B]'
-                      : 'w-2 bg-[#E9C3CE] hover:bg-[#D594A6]'
-                  }`}
-                />
-              );
-            })}
-          </div>
-
-          {nextPage ? (
-            <button
-              type="button"
-              onClick={() => onPageChange(currentPage + 1)}
-              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#B6243B] hover:bg-[#92162B] text-[#FFFDF8] text-xs font-medium cursor-pointer transition-colors"
-            >
-              <span>Next Page</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => onPageChange(0)}
-              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#E8E0F7] hover:bg-[#D9CCF2] text-[#4E342E] text-xs font-medium cursor-pointer transition-colors"
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>Back to Page 1</span>
-            </button>
-          )}
-        </div>
-
-        {/* Subtle Secret Experience Pills */}
-        {(onOpenSecretSurprise || onOpenUniverseExperience) && (
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {onOpenSecretSurprise && (
-              <button
-                type="button"
-                onClick={onOpenSecretSurprise}
-                className="group inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 hover:bg-[#FADADD] border border-[#EBC6D1] text-[11px] font-medium text-[#92162B] cursor-pointer transition-all"
-              >
-                <Mail className="w-3 h-3 text-[#B6243B]" aria-hidden="true" />
-                <span>psst... open hidden birthday surprise</span>
-              </button>
-            )}
-
-            {onOpenUniverseExperience && (
-              <button
-                type="button"
-                onClick={onOpenUniverseExperience}
-                className="group inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2C1A42]/90 hover:bg-[#3F265D] border border-[#C69BF0]/80 text-[11px] font-medium text-[#FBE2AE] cursor-pointer transition-all"
-              >
-                <Sparkles className="w-3 h-3 text-[#FBE2AE]" aria-hidden="true" />
-                <span>the universe has a secret for you...</span>
-              </button>
-            )}
-          </div>
-        )}
       </div>
     </div>
   );

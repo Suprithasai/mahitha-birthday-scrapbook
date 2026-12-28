@@ -154,8 +154,6 @@ export function App() {
                   currentPage={currentPage}
                   direction={pageDirection}
                   onPageChange={handlePageChange}
-                  onOpenSecretSurprise={handleOpenSecretSurprise}
-                  onOpenUniverseExperience={handleOpenUniverseExperience}
                 />
               )}
             </motion.main>

@@ -85,7 +85,7 @@ export const FinalGoodbye: React.FC<FinalGoodbyeProps> = ({
             whileHover={{ scale: 1.03 }}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2C1A42] hover:bg-[#3F265D] text-[#FBE2AE] border border-[#C69BF0] text-xs font-semibold shadow-sm cursor-pointer transition-colors"
           >
-            <span>explore universe secret ✨</span>
+            <span>the universe has a secret for you... ✨</span>
           </motion.button>
         )}
 
