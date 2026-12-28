@@ -1,0 +1,169 @@
+import { useCallback, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { birthdayConfig } from './config/birthdayConfig';
+import { LockScreen } from './components/LockScreen';
+import { IntroScreen } from './components/IntroScreen';
+import { HeroBirthday } from './components/HeroBirthday';
+import { MemoriesGallery } from './components/MemoriesGallery';
+import { LoveLetterSection } from './components/LoveLetterSection';
+import { RemindersCollage } from './components/RemindersCollage';
+import { OpenWhenSection } from './components/OpenWhenSection';
+import { BirthdayCakeSection } from './components/BirthdayCakeSection';
+import { FinalGoodbye } from './components/FinalGoodbye';
+import { ScrapbookBook, type BookPageDefinition } from './components/ScrapbookBook';
+import { SecretBirthdaySurprise } from './components/SecretBirthdaySurprise';
+import { UniverseSecretExperience } from './components/UniverseSecretExperience';
+import { BirthdayWonderlandBackground } from './components/background/BirthdayWonderlandBackground';
+
+const UNLOCK_STORAGE_KEY = 'mahitha_scrapbook_unlocked_v1';
+
+export function App() {
+  const [isUnlocked, setIsUnlocked] = useState<boolean>(() => {
+    if (!birthdayConfig.lock.enabled) return true;
+    try {
+      return window.sessionStorage.getItem(UNLOCK_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [hasEntered, setHasEntered] = useState(false);
+  const [activeExperience, setActiveExperience] = useState<'book' | 'secret' | 'universe'>('book');
+  const [currentPage, setCurrentPage] = useState(0);
+  const [pageDirection, setPageDirection] = useState(1);
+
+  const handleUnlock = () => {
+    setIsUnlocked(true);
+    try {
+      window.sessionStorage.setItem(UNLOCK_STORAGE_KEY, 'true');
+    } catch {
+      // Ignore storage errors silently
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleEnterScrapbook = () => {
+    setActiveExperience('book');
+    setCurrentPage(0);
+    setPageDirection(1);
+    setHasEntered(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleReplayIntro = useCallback(() => {
+    setActiveExperience('book');
+    setHasEntered(false);
+    setCurrentPage(0);
+    setPageDirection(-1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleOpenSecretSurprise = useCallback(() => {
+    setActiveExperience('secret');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleOpenUniverseExperience = useCallback(() => {
+    setActiveExperience('universe');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handlePageChange = useCallback((nextIndex: number) => {
+    setCurrentPage((prev) => {
+      if (nextIndex === prev || nextIndex < 0) return prev;
+      setPageDirection(nextIndex > prev ? 1 : -1);
+      return nextIndex;
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const bookPages = useMemo<BookPageDefinition[]>(
+    () => [
+      {
+        id: 'cover',
+        chapterLabel: 'CHAPTER 01 · BIRTHDAY COVER',
+        render: (goToPage) => <HeroBirthday inBook onNavigatePage={goToPage} />,
+      },
+      {
+        id: 'memories',
+        chapterLabel: 'CHAPTER 02 · POLAROID MEMORIES',
+        render: () => <MemoriesGallery />,
+      },
+      {
+        id: 'letter',
+        chapterLabel: 'CHAPTER 03 · WAX-SEALED LETTER',
+        render: () => <LoveLetterSection />,
+      },
+      {
+        id: 'reminders',
+        chapterLabel: 'CHAPTER 04 · THINGS THAT REMIND ME OF YOU',
+        render: () => <RemindersCollage />,
+      },
+      {
+        id: 'open-when',
+        chapterLabel: 'CHAPTER 05 · OPEN WHEN ENVELOPES',
+        render: () => <OpenWhenSection />,
+      },
+      {
+        id: 'cake',
+        chapterLabel: 'CHAPTER 06 · MAKE A WISH',
+        render: () => <BirthdayCakeSection />,
+      },
+      {
+        id: 'goodbye',
+        chapterLabel: 'CHAPTER 07 · FINAL PAGE',
+        render: () => (
+          <FinalGoodbye
+            onReplayIntro={handleReplayIntro}
+            onOpenSecretSurprise={handleOpenSecretSurprise}
+            onOpenUniverseExperience={handleOpenUniverseExperience}
+          />
+        ),
+      },
+    ],
+    [handleOpenSecretSurprise, handleOpenUniverseExperience, handleReplayIntro]
+  );
+
+  const showWonderlandBg = !(isUnlocked && hasEntered && activeExperience === 'universe');
+
+  return (
+    <div className="relative min-h-[100dvh] bg-transparent text-[#4E342E]">
+      {showWonderlandBg && <BirthdayWonderlandBackground />}
+
+      <div className="relative z-10">
+        <AnimatePresence mode="wait">
+          {!isUnlocked ? (
+            <LockScreen key="lock" onUnlock={handleUnlock} />
+          ) : !hasEntered ? (
+            <IntroScreen key="intro" onEnter={handleEnterScrapbook} />
+          ) : (
+            <motion.main
+              key="scrapbook"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10"
+            >
+              {activeExperience === 'secret' ? (
+                <SecretBirthdaySurprise onBackToBook={() => setActiveExperience('book')} />
+              ) : activeExperience === 'universe' ? (
+                <UniverseSecretExperience onBackToBook={() => setActiveExperience('book')} />
+              ) : (
+                <ScrapbookBook
+                  pages={bookPages}
+                  currentPage={currentPage}
+                  direction={pageDirection}
+                  onPageChange={handlePageChange}
+                  onOpenSecretSurprise={handleOpenSecretSurprise}
+                  onOpenUniverseExperience={handleOpenUniverseExperience}
+                />
+              )}
+            </motion.main>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+export default App;

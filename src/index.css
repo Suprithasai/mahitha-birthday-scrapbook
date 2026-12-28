@@ -1,0 +1,204 @@
+@import '@fontsource/cormorant-garamond/400.css';
+@import '@fontsource/cormorant-garamond/500.css';
+@import '@fontsource/cormorant-garamond/600.css';
+@import '@fontsource/cormorant-garamond/700.css';
+@import '@fontsource/cormorant-garamond/400-italic.css';
+@import '@fontsource/cormorant-garamond/600-italic.css';
+@import '@fontsource/cormorant-garamond/700-italic.css';
+
+@import '@fontsource/playfair-display/400.css';
+@import '@fontsource/playfair-display/600.css';
+@import '@fontsource/playfair-display/700.css';
+@import '@fontsource/playfair-display/400-italic.css';
+@import '@fontsource/playfair-display/600-italic.css';
+@import '@fontsource/playfair-display/700-italic.css';
+
+@import '@fontsource/caveat/400.css';
+@import '@fontsource/caveat/500.css';
+@import '@fontsource/caveat/600.css';
+@import '@fontsource/caveat/700.css';
+
+@import '@fontsource/homemade-apple/400.css';
+
+@import '@fontsource/dm-sans/400.css';
+@import '@fontsource/dm-sans/500.css';
+@import '@fontsource/dm-sans/700.css';
+
+@import 'tailwindcss';
+
+@theme {
+  --color-baby-pink: #FADADD;
+  --color-pink-blush: #FCECF0;
+  --color-lavender: #E8E0F7;
+  --color-lavender-deep: #C5B2E6;
+  --color-cream: #FDF9F3;
+  --color-warm-ivory: #FAF2E6;
+  --color-peach: #FCE3D2;
+  --color-cherry: #B6243B;
+  --color-cherry-deep: #92162B;
+  --color-cocoa: #4E342E;
+  --color-cocoa-soft: #7A564D;
+
+  --font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-editorial: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  --font-hand: 'Caveat', cursive;
+  --font-script: 'Homemade Apple', 'Caveat', cursive;
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: var(--color-cocoa);
+    background-color: #FDE8F0;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+}
+
+/* Subtle vintage paper grain overlay using inline SVG noise */
+.vintage-paper-bg {
+  background-color: #FDF9F3;
+  background-image:
+    radial-gradient(rgba(250, 218, 221, 0.38) 1px, transparent 1px),
+    radial-gradient(rgba(232, 224, 247, 0.36) 1px, transparent 1px);
+  background-size: 44px 44px;
+  background-position: 0 0, 22px 22px;
+}
+
+.paper-grain-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+}
+
+/* Lined vintage stationery paper */
+.paper-lined {
+  background-color: #FFFDF8;
+  background-image:
+    linear-gradient(90deg, transparent 36px, rgba(244, 179, 194, 0.55) 36px, rgba(244, 179, 194, 0.55) 38px, transparent 38px),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 31px,
+      rgba(197, 178, 230, 0.35) 31px,
+      rgba(197, 178, 230, 0.35) 32px
+    );
+  background-position: 0 12px;
+}
+
+/* Graph / grid diary scrap */
+.paper-grid {
+  background-color: #FFFCF6;
+  background-image:
+    linear-gradient(to right, rgba(215, 192, 185, 0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(215, 192, 185, 0.25) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Soft dotted scrapbook paper */
+.paper-dots {
+  background-color: #FCECF0;
+  background-image: radial-gradient(rgba(182, 36, 59, 0.14) 1.25px, transparent 1.25px);
+  background-size: 14px 14px;
+}
+
+/* Scalloped stamp edge illusion */
+.stamp-perforated {
+  background-image: radial-gradient(circle at 6px 6px, transparent 3px, #FFFDF8 3.5px);
+  background-size: 12px 12px;
+}
+
+/* Torn masking / washi tape shape */
+.washi-edge {
+  clip-path: polygon(
+    2% 0%, 98% 2%, 100% 16%, 97% 32%, 100% 50%, 97% 68%, 100% 85%, 98% 100%,
+    2% 98%, 0% 84%, 3% 68%, 0% 50%, 3% 32%, 0% 16%
+  );
+}
+
+/* Realistic warm Polaroid & card drop shadow */
+.scrapbook-shadow {
+  box-shadow:
+    0 2px 4px rgba(78, 52, 46, 0.06),
+    0 10px 24px -6px rgba(78, 52, 46, 0.14),
+    0 3px 10px -2px rgba(244, 165, 184, 0.18);
+}
+
+.scrapbook-shadow-lg {
+  box-shadow:
+    0 4px 8px rgba(78, 52, 46, 0.07),
+    0 20px 40px -10px rgba(78, 52, 46, 0.17),
+    0 6px 16px -4px rgba(244, 165, 184, 0.24);
+}
+
+/* Washi tape pattern swatches */
+.tape-gingham-pink {
+  background-color: rgba(250, 210, 220, 0.82);
+  background-image:
+    linear-gradient(90deg, rgba(242, 154, 177, 0.35) 50%, transparent 50%),
+    linear-gradient(rgba(242, 154, 177, 0.35) 50%, transparent 50%);
+  background-size: 12px 12px;
+}
+
+.tape-lavender-stripe {
+  background-color: rgba(228, 216, 248, 0.84);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(191, 166, 234, 0.45),
+    rgba(191, 166, 234, 0.45) 5px,
+    transparent 5px,
+    transparent 10px
+  );
+}
+
+.tape-cream-lace {
+  background-color: rgba(252, 244, 232, 0.88);
+  background-image: radial-gradient(rgba(218, 178, 158, 0.45) 1.5px, transparent 1.5px);
+  background-size: 8px 8px;
+}
+
+.tape-cherry-dots {
+  background-color: rgba(253, 224, 230, 0.86);
+  background-image: radial-gradient(rgba(182, 36, 59, 0.45) 2px, transparent 2px);
+  background-size: 11px 11px;
+}
+
+.tape-peach-check {
+  background-color: rgba(252, 225, 206, 0.84);
+  background-image:
+    linear-gradient(90deg, rgba(243, 174, 144, 0.32) 50%, transparent 50%),
+    linear-gradient(rgba(243, 174, 144, 0.32) 50%, transparent 50%);
+  background-size: 10px 10px;
+}
+
+.tape-mint-butter {
+  background-color: rgba(250, 236, 205, 0.84);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(232, 185, 198, 0.4),
+    rgba(232, 185, 198, 0.4) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+/* Custom warm scrapbook scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FAF2E6;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #F4B9C6;
+  border-radius: 999px;
+  border: 2px solid #FAF2E6;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #E2879D;
+}
